@@ -50,6 +50,8 @@ WoW: Forever 관련 일정·패치·이벤트를 모아 보여주는 웹앱. 사
 - 새 패치·핫픽스 소식도 같은 채널에 알림 (`isPatchAlert`: 사이트 분류가 patch이고 제목에 hotfix/patch notes/tuning/fix/PTR 등이 있고 interview/guide/datamine 등은 제외). 한 번에 최대 5건, 처음 실행 때는 기존 글을 알리지 않고 기록만 함 (`seenItems`)
 - 알림 기준이 어긋나면 `PATCH_ALERT_INCLUDE` / `PATCH_ALERT_EXCLUDE` 정규식을 고친다
 - 시험: `DRY_RUN=1 node scripts/post-discord.js` (전송 없이 내용만 출력)
+- 새 길드 일정 알림에는 일정마다 **이미지 카드(PNG)** 가 붙는다: `scripts/event-card.js`가 `@napi-rs/canvas`로 그린다(워크플로가 글꼴 `fonts-noto-cjk`와 함께 설치, 저장소에는 의존성을 두지 않음). 도구가 없으면 글자 알림으로 대신한다. 카드 모양 시험: `DRY_RUN=1 CARD_PREVIEW_DIR=폴더 node scripts/post-discord.js` (먼저 `npm install --no-save @napi-rs/canvas`)
+- 길드 일정 항목에 `url`(https)을 적으면 사이트 카드·디스코드에 "공식 안내 보기" 링크가 붙는다
 
 ## 규칙
 - 날짜는 공식 공지를 직접 확인한 뒤 적는다 (미국/한국 날짜가 하루 다를 수 있어 한국 기준으로 기록하고 note에 미국 기준을 병기)

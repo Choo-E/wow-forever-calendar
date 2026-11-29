@@ -169,8 +169,65 @@ function buildPatchAlert(items) {
   };
 }
 
+// ───── 새 일정 알림: 일정마다 이미지 카드를 붙인다 (그림 도구가 없으면 글자 알림으로 대신) ─────
+const cardInfo = (e) => {
+  const diff = dayNum(e.date) - dayNum(today);
+  return {
+    title: e.title.replace(/^[^\p{L}\p{N}「]+/u, ''),
+    dateText: span(e),
+    timeText: e.time || '',
+    note: e.note || '',
+    guildName: guild.name || '',
+    dday: diff > 0 ? `D-${diff}` : diff === 0 ? 'D-DAY' : '',
+  };
+};
+
+async function sendEventAlert(events) {
+  const shown = events.slice(0, 10);
+  const cards = [];
+  try {
+    const { renderEventCard } = await import('./event-card.js');
+    for (const e of shown) cards.push(await renderEventCard(cardInfo(e)));
+  } catch (err) {
+    console.log('이미지 카드 생성 실패, 글자 알림으로 대신합니다:', err.message);
+  }
+  const hasCards = cards.length === shown.length && cards.every(Boolean);
+
+  if (!hasCards) {
+    const lines = events.map((e) => `• **${when(e)}** ${e.time ? `${e.time} ` : ''}${e.title}${e.note ? ` (${e.note})` : ''}${e.url ? `\n  🔗 ${e.url}` : ''}`);
+    await call('POST', WEBHOOK, { allowed_mentions: { parse: [] }, content: `📢 **새 길드 일정이 등록되었습니다**\n${lines.join('\n')}\n\n${LINK}` });
+    return false;
+  }
+
+  const embeds = shown.map((e, i) => ({
+    title: `📢 ${e.title}`,
+    url: /^https:\/\//.test(e.url || '') ? e.url : SITE_URL,
+    description: `**${when(e)}** ${e.time || ''}${e.note ? `\n${e.note}` : ''}${/^https:\/\//.test(e.url || '') ? `\n[공식 안내 보기](${e.url})` : ''}`,
+    color: 0xc0392b,
+    image: { url: `attachment://event${i}.png` },
+  }));
+  const form = new FormData();
+  form.append('payload_json', JSON.stringify({ allowed_mentions: { parse: [] }, content: `📢 **새 길드 일정이 등록되었습니다**\n${LINK}`, embeds, attachments: cards.map((_, i) => ({ id: i, filename: `event${i}.png` })) }));
+  cards.forEach((buf, i) => form.append(`files[${i}]`, new Blob([buf], { type: 'image/png' }), `event${i}.png`));
+  const res = await fetch(WEBHOOK, { method: 'POST', body: form });
+  if (!res.ok) throw new Error(`디스코드 응답 오류 ${res.status} ${(await res.text()).slice(0, 200)}`);
+  return true;
+}
+
 if (DRY_RUN || !WEBHOOK) {
   if (!DRY_RUN) console.log('DISCORD_WEBHOOK_URL 이 없어 디스코드 전송을 건너뜁니다.');
+  // 시험용: CARD_PREVIEW_DIR 를 지정하면 새 일정 카드 이미지를 그 폴더에 저장한다 (전송은 안 함)
+  if (process.env.CARD_PREVIEW_DIR) {
+    const previewEvents = newEvents.length ? newEvents : (guild.events || []).slice(-2); // 새 일정이 없으면 최근 2건으로 시험
+    const { renderEventCard } = await import('./event-card.js');
+    const { writeFile: wf, mkdir } = await import('node:fs/promises');
+    await mkdir(process.env.CARD_PREVIEW_DIR, { recursive: true });
+    for (const [i, e] of previewEvents.entries()) {
+      const buf = await renderEventCard(cardInfo(e));
+      if (buf) await wf(join(process.env.CARD_PREVIEW_DIR, `event${i}.png`), buf);
+      console.log(buf ? `카드 저장: event${i}.png (${e.title})` : '그림 도구(@napi-rs/canvas)가 없어 카드를 만들지 못했습니다.');
+    }
+  }
   console.log(JSON.stringify(board, null, 2));
   if (newEvents.length) console.log('새 일정 알림 대상:', newEvents.map((e) => e.title).join(', '));
   const sample = seenItems ? newPatches : (feed.items || []).filter(isPatchAlert);
@@ -187,12 +244,8 @@ if (newPatches.length) {
 }
 
 if (newEvents.length) {
-  const lines = newEvents.map((e) => `• **${when(e)}** ${e.time ? `${e.time} ` : ''}${e.title}${e.note ? ` (${e.note})` : ''}${e.url ? `\n  🔗 ${e.url}` : ''}`);
-  await call('POST', WEBHOOK, {
-    allowed_mentions: { parse: [] },
-    content: `📢 **새 길드 일정이 등록되었습니다**\n${lines.join('\n')}\n\n${LINK}`,
-  });
-  console.log(`새 일정 알림 ${newEvents.length}건 전송`);
+  const sent = await sendEventAlert(newEvents);
+  console.log(`새 일정 알림 ${newEvents.length}건 전송 (${sent ? '이미지 카드' : '글자만'})`);
 }
 
 if (hash === state.hash && state.messageId) {

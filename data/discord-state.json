@@ -1,10 +1,12 @@
 {
   "messageId": "1566410865417134191",
-  "hash": "0dad1cf3c2735349bcc8224fa4b5db21513a5dee9129759cf605385c2fbcaf8d",
+  "hash": "80e3a66637703f835278a6178706a6be89fdf9bd59bc8792517928294f919d6b",
   "seen": [
     "guild-launch-week",
     "guild-anniversary",
-    "guild-woori-city-live"
+    "guild-woori-city-live",
+    "guild-briefing-1",
+    "guild-first-raid"
   ],
   "seenItems": [
     "wowhead-383989",

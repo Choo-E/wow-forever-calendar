@@ -1,6 +1,6 @@
 {
   "messageId": "1566410865417134191",
-  "hash": "80e3a66637703f835278a6178706a6be89fdf9bd59bc8792517928294f919d6b",
+  "hash": "5f29183722fbfb02b14ffe17a85fe04ba21725007e8ea1483e3a647f05cff0ab",
   "seen": [
     "guild-launch-week",
     "guild-anniversary",
@@ -200,5 +200,8 @@
     "wowhead-383608",
     "wowhead-383605",
     "wowhead-383602"
+  ],
+  "reminded": [
+    "guild-briefing-1@D0"
   ]
 }

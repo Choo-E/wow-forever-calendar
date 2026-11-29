@@ -88,7 +88,7 @@ export async function renderEventCard(info) {
   ctx.fillRect(left, 78, 170, 44);
   ctx.fillStyle = '#fff';
   ctx.font = `bold 26px ${FONT}`;
-  ctx.fillText('📢 새 일정', left + 16, 109);
+  ctx.fillText(info.label || '📢 새 일정', left + 16, 109);
   ctx.fillStyle = '#e8c05a';
   ctx.font = `600 28px ${FONT}`;
   ctx.fillText(info.guildName || '', left + 190, 109);

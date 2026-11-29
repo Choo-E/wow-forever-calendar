@@ -170,9 +170,10 @@ function buildPatchAlert(items) {
 }
 
 // ───── 새 일정 알림: 일정마다 이미지 카드를 붙인다 (그림 도구가 없으면 글자 알림으로 대신) ─────
-const cardInfo = (e) => {
+const cardInfo = (e, label) => {
   const diff = dayNum(e.date) - dayNum(today);
   return {
+    label: label || '📢 새 일정',
     title: e.title.replace(/^[^\p{L}\p{N}「]+/u, ''),
     dateText: span(e),
     timeText: e.time || '',
@@ -182,12 +183,12 @@ const cardInfo = (e) => {
   };
 };
 
-async function sendEventAlert(events) {
+async function sendEventAlert(events, heading = '📢 **새 길드 일정이 등록되었습니다**', label) {
   const shown = events.slice(0, 10);
   const cards = [];
   try {
     const { renderEventCard } = await import('./event-card.js');
-    for (const e of shown) cards.push(await renderEventCard(cardInfo(e)));
+    for (const e of shown) cards.push(await renderEventCard(cardInfo(e, label)));
   } catch (err) {
     console.log('이미지 카드 생성 실패, 글자 알림으로 대신합니다:', err.message);
   }
@@ -195,19 +196,19 @@ async function sendEventAlert(events) {
 
   if (!hasCards) {
     const lines = events.map((e) => `• **${when(e)}** ${e.time ? `${e.time} ` : ''}${e.title}${e.note ? ` (${e.note})` : ''}${e.url ? `\n  🔗 ${e.url}` : ''}`);
-    await call('POST', WEBHOOK, { allowed_mentions: { parse: [] }, content: `📢 **새 길드 일정이 등록되었습니다**\n${lines.join('\n')}\n\n${LINK}` });
+    await call('POST', WEBHOOK, { allowed_mentions: { parse: [] }, content: `${heading}\n${lines.join('\n')}\n\n${LINK}` });
     return false;
   }
 
   const embeds = shown.map((e, i) => ({
-    title: `📢 ${e.title}`,
+    title: `${(label || '📢').split(' ')[0]} ${e.title}`,
     url: /^https:\/\//.test(e.url || '') ? e.url : SITE_URL,
     description: `**${when(e)}** ${e.time || ''}${e.note ? `\n${e.note}` : ''}${/^https:\/\//.test(e.url || '') ? `\n[공식 안내 보기](${e.url})` : ''}`,
     color: 0xc0392b,
     image: { url: `attachment://event${i}.png` },
   }));
   const form = new FormData();
-  form.append('payload_json', JSON.stringify({ allowed_mentions: { parse: [] }, content: `📢 **새 길드 일정이 등록되었습니다**\n${LINK}`, embeds, attachments: cards.map((_, i) => ({ id: i, filename: `event${i}.png` })) }));
+  form.append('payload_json', JSON.stringify({ allowed_mentions: { parse: [] }, content: `${heading}\n${LINK}`, embeds, attachments: cards.map((_, i) => ({ id: i, filename: `event${i}.png` })) }));
   cards.forEach((buf, i) => form.append(`files[${i}]`, new Blob([buf], { type: 'image/png' }), `event${i}.png`));
   const res = await fetch(WEBHOOK, { method: 'POST', body: form });
   if (!res.ok) throw new Error(`디스코드 응답 오류 ${res.status} ${(await res.text()).slice(0, 200)}`);
@@ -237,6 +238,42 @@ if (DRY_RUN || !WEBHOOK) {
 }
 
 const next = { ...state, seen: ids, seenItems: feedIds };
+
+// ───── 다가오는 일정 알림: 하루 전(낮 12시부터)과 당일(오전 8시부터)에 이미지 카드를 올린다 ─────
+// 하루 전 알림을 놓친 일정(늦게 등록한 일정 등)은 당일 아무 때나 한 번 올린다. 같은 알림은 두 번 올리지 않는다.
+const kstNow = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+const [nowH, nowM] = kstNow.split(':').map(Number);
+const todayN = dayNum(today);
+const reminded = new Set(state.reminded || []);
+const justAnnounced = new Set(newEvents.map((e) => e.id));
+const dueTomorrow = [];
+const dueToday = [];
+if (!firstRun) {
+  for (const e of expandYearly(guild.events || [], Number(today.slice(0, 4)) + 1)) {
+    if (!e.id) continue;
+    const diff = dayNum(e.date) - todayN;
+    if (diff === 1 && !reminded.has(`${e.id}@D1`)) {
+      if (justAnnounced.has(e.id)) reminded.add(`${e.id}@D1`);
+      else if (nowH >= 12) dueTomorrow.push(e);
+    } else if (diff === 0 && !reminded.has(`${e.id}@D0`)) {
+      const started = e.time && nowH * 60 + nowM >= Number(e.time.slice(0, 2)) * 60 + Number(e.time.slice(3, 5));
+      if (justAnnounced.has(e.id) || started) reminded.add(`${e.id}@D0`);
+      else if (!reminded.has(`${e.id}@D1`) || nowH >= 8) dueToday.push(e);
+    }
+  }
+}
+if (dueTomorrow.length) {
+  const sent = await sendEventAlert(dueTomorrow, '📅 **내일 길드 일정이 있습니다**', '📅 내일 일정');
+  dueTomorrow.forEach((e) => reminded.add(`${e.id}@D1`));
+  console.log(`내일 일정 알림 ${dueTomorrow.length}건 전송 (${sent ? '이미지 카드' : '글자만'})`);
+}
+if (dueToday.length) {
+  const sent = await sendEventAlert(dueToday, '🔔 **오늘 길드 일정이 있습니다**', '🔔 오늘 일정');
+  dueToday.forEach((e) => reminded.add(`${e.id}@D0`));
+  console.log(`오늘 일정 알림 ${dueToday.length}건 전송 (${sent ? '이미지 카드' : '글자만'})`);
+}
+// 지난 알림 기록은 오래되면 정리 (최근 200개만 보관)
+next.reminded = [...reminded].slice(-200);
 
 if (newPatches.length) {
   await call('POST', WEBHOOK, buildPatchAlert(newPatches));

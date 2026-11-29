@@ -93,10 +93,43 @@
     };
   }
 
+  // ───── 한눈에 보기 (저장된 회의록을 열면 편집기 위에 먼저 나온다) ─────
+  // 참석자 "이름(길마)" → 길 표시, 그 외는 모두 관(관리자) 표시. 괄호 안 글자는 칩에 보이지 않는다.
+  const person = (raw) => {
+    const s = String(raw).trim();
+    const mt = s.match(/^(.*?)\s*[（(]([^)）]*)[)）]\s*$/);
+    return { name: (mt ? mt[1] : s).trim(), mark: mt && /길마|길드마스터/.test(mt[2]) ? '길' : '관' };
+  };
+  const shortDate = (d) => (d ? `${Number(String(d).slice(5, 7))}/${Number(String(d).slice(8, 10))}` : '');
+  const oneLine = (t, n) => {
+    const s = String(t || '').replace(/\s+/g, ' ').trim();
+    return s.length > n ? `${s.slice(0, n)}…` : s;
+  };
+  function heroHtml(m) {
+    const chips = (m.attendees || []).map(person).map((p) => `<span class="mh-chip"><i>${p.mark}</i>${esc(p.name)}</span>`).join('');
+    const abs = (m.absentees || []).map(person).map((p) => `<span class="mh-chip off">${esc(p.name)} · 불참</span>`).join('');
+    const tiles = (m.agenda || []).filter((a) => a.title).map((a, i) => {
+      const body = a.decision || a.discussion || '';
+      return `<div class="mh-tile c${i % 6}"><span class="mh-k">${esc(a.title)}</span><span class="mh-v">${esc(oneLine(body, 110))}</span></div>`;
+    }).join('');
+    const todos = (m.actions || []).filter((a) => !a.done).map((a) => `<span><b>${esc(a.owner || '전체')}</b>${esc(a.task)}${a.due ? ` · ${esc(shortDate(a.due))}` : ''}</span>`).join('');
+    return `<header class="mh-banner">
+        <div class="mh-eyebrow">Guild Officer Council · Vol.${esc(m.number)}</div>
+        <h2 class="mh-title">${esc(m.title)}</h2>
+        <div class="mh-sub">제${esc(m.number)}회 길드 관리자 정모 회의록</div>
+        <div class="mh-meta"><span>🗓 <b>${esc(fmtKo(m.held_at))}</b></span>${m.place ? `<span>장소 · ${esc(m.place)}</span>` : ''}${m.secretary ? `<span>서기 · ${esc(m.secretary)}</span>` : ''}${chips}${abs}</div>
+      </header>
+      ${tiles ? `<div class="mh-sec">한눈에 보기 <small>안건별 결정·핵심</small></div><div class="mh-sum">${tiles}</div>` : ''}
+      ${todos ? `<div class="mh-sec">해야 할 일 <small>아직 안 끝난 후속 조치</small></div><div class="mh-todo">${todos}</div>` : ''}
+      ${m.next_meeting_at ? `<p class="mh-next">다음 회의 · <b>${esc(fmtKo(m.next_meeting_at))}</b></p>` : ''}
+      <div class="mh-sec">상세 회의록 <small>논의 내용과 결정 사항 (아래에서 고칠 수 있어요)</small></div>`;
+  }
+
   async function renderEditor() {
     const m = current;
     const isFinal = m.status === 'final';
     app.innerHTML = `
+      ${current.id ? heroHtml(m) : ''}
       <form id="mForm" class="m-form" autocomplete="off">
         <div class="minutes-bar"><button class="btn small" type="button" data-do="back">← 목록으로</button><span class="st-badge ${isFinal ? 'st-confirmed' : 'st-waitlist'}">${isFinal ? '확정됨' : '작성 중'}</span></div>
         ${isFinal ? '<div class="banner">확정된 회의록입니다. 고쳐서 저장하면 <b>고치기 전 내용이 수정 이력에 남습니다.</b></div>' : ''}

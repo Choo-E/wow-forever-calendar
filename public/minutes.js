@@ -1,4 +1,4 @@
-// 회의록 탭 (호드평화유지단 = 간부·길마 전용): 작성 · 확정 · 수정 이력 · 공지로 올리기 · 이미지 만들기.
+// 회의록 탭 (호드평화유지단 = 관리자·길마 전용): 작성 · 확정 · 수정 이력 · 공지로 올리기 · 이미지 만들기.
 // 읽기·쓰기 권한은 데이터베이스 규칙(RLS)이 지킨다. 이미지는 이 브라우저 안에서만 만들어지고 어디에도 전송되지 않는다.
 (function () {
   const $ = (id) => document.getElementById(id);
@@ -58,7 +58,7 @@
   // ───── 목록 ─────
   function renderList() {
     app.innerHTML = `
-      <div class="minutes-bar"><p class="hint">호드평화유지단(간부·길마)만 읽고 쓸 수 있습니다. 확정한 뒤 고치면 <b>수정 이력</b>이 남습니다.</p><button class="btn" type="button" data-do="new">＋ 새 회의록</button></div>
+      <div class="minutes-bar"><p class="hint">호드평화유지단(관리자·길마)만 읽고 쓸 수 있습니다. 확정한 뒤 고치면 <b>수정 이력</b>이 남습니다.</p><button class="btn" type="button" data-do="new">＋ 새 회의록</button></div>
       ${meetings.length ? `<div class="table-wrap"><table class="roster-table"><thead><tr><th>차수</th><th>회의</th><th>일시</th><th>상태</th><th></th></tr></thead><tbody>${meetings
         .map((m) => `<tr><td><b>${esc(m.number)}차</b></td><td>${esc(m.title)}</td><td>${esc(fmtKo(m.held_at))}</td><td><span class="st-badge ${m.status === 'final' ? 'st-confirmed' : 'st-waitlist'}">${m.status === 'final' ? '확정' : '작성 중'}</span></td><td><button class="btn small" type="button" data-do="open" data-id="${esc(m.id)}">열기</button></td></tr>`)
         .join('')}</tbody></table></div>` : '<div class="empty">아직 회의록이 없습니다. "새 회의록"으로 시작하세요.</div>'}`;

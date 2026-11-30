@@ -5,7 +5,7 @@
   const card = document.getElementById('accountCard');
   if (!box || !card) return;
 
-  const RANK = { pending: '승인 대기', newbie: '신입', member: '정회원', raid_leader: '공대장', officer: '간부', master: '길마' };
+  const RANK = { pending: '승인 대기', newbie: '신입', member: '정회원', raid_leader: '공대장', officer: '관리자', master: '길마' };
 
   if (!cfg.supabaseUrl || !cfg.supabaseKey || !window.supabase) {
     box.hidden = true;
@@ -50,7 +50,7 @@
       card.innerHTML = `<div class="placeholder">
         <div class="ph-icon">🔑</div>
         <h3>디스코드로 로그인</h3>
-        <p>별도의 회원가입이나 비밀번호 없이 <b>디스코드 계정</b>으로 로그인합니다. 처음 로그인하면 <b>승인 대기</b> 상태가 되고, 길마·간부가 승인하면 길드원 기능을 쓸 수 있습니다.</p>
+        <p>별도의 회원가입이나 비밀번호 없이 <b>디스코드 계정</b>으로 로그인합니다. 처음 로그인하면 <b>승인 대기</b> 상태가 되고, 길마·관리자가 승인하면 길드원 기능을 쓸 수 있습니다.</p>
         <p class="warn">로그인하면 디스코드가 알려주는 <b>사용자 이름·프로필 사진·이메일</b>이 로그인 서비스(Supabase)에 저장됩니다. 이메일은 화면과 공개 명단에 나오지 않습니다.</p>
         <button class="btn" type="button" id="loginBtn2">🔑 디스코드로 로그인</button>
       </div>`;
@@ -71,7 +71,7 @@
 
     let body;
     if (rank === 'pending') {
-      body = `<h3>가입 승인을 기다리는 중입니다</h3><p><b>${esc(name)}</b>님의 가입 신청이 접수되었습니다. 길마나 간부가 승인하면 길드원 기능을 쓸 수 있습니다. 승인이 늦어지면 디스코드에서 길마·간부에게 알려 주세요.</p>`;
+      body = `<h3>가입 승인을 기다리는 중입니다</h3><p><b>${esc(name)}</b>님의 가입 신청이 접수되었습니다. 길마나 관리자가 승인하면 길드원 기능을 쓸 수 있습니다. 승인이 늦어지면 디스코드에서 길마·관리자에게 알려 주세요.</p>`;
     } else if (rank === 'master' || rank === 'officer') {
       body = `<h3>${esc(RANK[rank])} 권한으로 로그인했습니다</h3><p><b>${esc(name)}</b>님은 호드평화유지단입니다. 아래의 <b>가입 승인 · 등급 관리</b>에서 길드원을 승인하고 등급을 정할 수 있습니다.</p>`;
     } else {

@@ -1,5 +1,5 @@
 // 공지 탭: 전체 공개 / 길드원 전용 / 호드평화유지단 전용 공지. 읽기 범위는 데이터베이스 규칙(RLS)이 정한다.
-// 작성·삭제·고정은 간부·길마만 할 수 있다 (화면에서 숨기는 것은 편의일 뿐, 막는 것은 데이터베이스다).
+// 작성·삭제·고정은 관리자·길마만 할 수 있다 (화면에서 숨기는 것은 편의일 뿐, 막는 것은 데이터베이스다).
 (function () {
   const $ = (id) => document.getElementById(id);
   const sb = window.sb;
@@ -75,7 +75,7 @@
     $('homeDbNotices').innerHTML = pinned.map((n) => `<a class="notice-banner" href="#/notice">📌 ${esc(n.title)}</a>`).join('');
   }
 
-  // ───── 작성 (간부·길마) ─────
+  // ───── 작성 (관리자·길마) ─────
   const form = $('noticeForm');
   if (form) {
     form.addEventListener('submit', async (e) => {

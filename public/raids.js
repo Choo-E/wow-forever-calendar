@@ -98,10 +98,10 @@
       b.hidden = true;
     } else if (ctx.userId) {
       b.hidden = false;
-      b.innerHTML = '⏳ <b>승인 대기 중입니다.</b> 길마·간부의 승인을 받으면 이 화면에서 레이드를 신청할 수 있습니다.';
+      b.innerHTML = '⏳ <b>승인 대기 중입니다.</b> 길마·관리자의 승인을 받으면 이 화면에서 레이드를 신청할 수 있습니다.';
     } else {
       b.hidden = false;
-      b.innerHTML = '🔑 <b>레이드 신청은 로그인 후 이용할 수 있습니다.</b> 디스코드로 로그인하고 길마·간부의 승인을 받으면 이 화면에서 직접 신청합니다.';
+      b.innerHTML = '🔑 <b>레이드 신청은 로그인 후 이용할 수 있습니다.</b> 디스코드로 로그인하고 길마·관리자의 승인을 받으면 이 화면에서 직접 신청합니다.';
     }
   }
 
@@ -161,7 +161,7 @@
     });
   }
 
-  // ───── 신청자 목록 (+ 공대장·간부용 확정 / 수정) ─────
+  // ───── 신청자 목록 (+ 공대장·관리자용 확정 / 수정) ─────
   async function loadSignups(id, details) {
     const body = details.querySelector('.list-body');
     const r = raids.find((x) => x.id === id);
@@ -279,7 +279,7 @@
     true,
   );
 
-  // ───── 정기 레이드 설정 (간부·길마) ─────
+  // ───── 정기 레이드 설정 (관리자·길마) ─────
   async function loadAdmin() {
     const adminBox = $('raidAdmin');
     const [t, l] = await Promise.all([

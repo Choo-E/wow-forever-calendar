@@ -1,5 +1,5 @@
 // 레이드 탭: 지난 레이드의 결과·출석 기록과 출석 통계.
-// 길드원은 결과 요약과 합계만 보고, 사람별 출석 기록과 통계는 간부·길마(와 그 레이드 공대장)만 본다. 판정은 데이터베이스 함수가 한다.
+// 길드원은 결과 요약과 합계만 보고, 사람별 출석 기록과 통계는 관리자·길마(와 그 레이드 공대장)만 본다. 판정은 데이터베이스 함수가 한다.
 (function () {
   const $ = (id) => document.getElementById(id);
   const sb = window.sb;
@@ -117,7 +117,7 @@
     load();
   });
 
-  // ───── 출석 통계 (간부·길마) ─────
+  // ───── 출석 통계 (관리자·길마) ─────
   async function loadStats() {
     const sbox = $('attStats');
     const { data, error } = await sb.rpc('get_attendance_stats', { p_days: days });

@@ -13,8 +13,8 @@
   const CLASSES = ['전사', '성기사', '사냥꾼', '도적', '사제', '주술사', '마법사', '흑마법사', '드루이드'];
   const ROLES = { tank: '탱', healer: '힐', dps: '딜' };
   const ROLE_ICON = { tank: '🛡️', healer: '💚', dps: '⚔️' };
-  const RANK = { pending: '승인 대기', newbie: '신입', member: '정회원', raid_leader: '공대장', officer: '간부', master: '길마' };
-  const ELEVATED = ['raid_leader', 'officer', 'master']; // 간부 이상 등급은 길마만 바꿀 수 있다
+  const RANK = { pending: '승인 대기', newbie: '신입', member: '정회원', raid_leader: '공대장', officer: '관리자', master: '길마' };
+  const ELEVATED = ['raid_leader', 'officer', 'master']; // 관리자 이상 등급은 길마만 바꿀 수 있다
 
   let ctx = { session: null, userId: null, rank: null, name: '' };
   let rosterPublic = true;
@@ -109,7 +109,7 @@
       return;
     }
     const list = data || [];
-    const pendingNote = ctx.rank === 'pending' ? '<div class="banner">⏳ 승인 전에도 캐릭터를 등록해 둘 수 있습니다. 길마·간부가 승인할 때 참고합니다. 명단에는 승인 후에 나타납니다.</div>' : '';
+    const pendingNote = ctx.rank === 'pending' ? '<div class="banner">⏳ 승인 전에도 캐릭터를 등록해 둘 수 있습니다. 길마·관리자가 승인할 때 참고합니다. 명단에는 승인 후에 나타납니다.</div>' : '';
     box.innerHTML = `${pendingNote}
       <div class="char-list">${list.length ? list.map((c) => `<div class="char-row"><div class="char-info"><b>${c.is_main ? '<span class="star" title="대표 캐릭터">★</span> ' : ''}${esc(c.name)}</b><span>${esc(c.class)}</span>${roleTag(c.role)}</div><div class="char-actions">${c.is_main ? '' : `<button class="btn small" data-main="${esc(c.id)}" type="button">대표로</button>`}<button class="btn small danger" data-del="${esc(c.id)}" type="button">삭제</button></div></div>`).join('') : '<div class="empty">아직 등록한 캐릭터가 없습니다.</div>'}</div>
       <form id="charForm" class="char-form">
@@ -203,7 +203,7 @@
       <div class="admin-list">${pendingHtml}</div>
       <h3 class="sub-title">길드원 등급 관리 <span class="count">${active.length}</span></h3>
       <div class="table-wrap"><table class="roster-table admin-table"><thead><tr><th>이름</th><th>등급</th><th>캐릭터</th><th>변경</th></tr></thead><tbody>${activeHtml}</tbody></table></div>
-      <p class="hint">${ctx.rank === 'master' ? '간부·공대장 지정은 길마만 할 수 있습니다. 길마 등급 변경은 데이터베이스에서만 가능합니다.' : '간부·공대장 지정은 길마만 할 수 있습니다.'}</p>`;
+      <p class="hint">${ctx.rank === 'master' ? '관리자·공대장 지정은 길마만 할 수 있습니다. 길마 등급 변경은 데이터베이스에서만 가능합니다.' : '관리자·공대장 지정은 길마만 할 수 있습니다.'}</p>`;
 
     const apply = async (rowEl, trigger) => {
       const id = rowEl.dataset.id;

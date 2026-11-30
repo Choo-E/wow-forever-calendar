@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261130b">
+  <link rel="stylesheet" href="style.css?v=20261130c">
 </head>
 <body>
   <header class="top">
@@ -72,7 +72,7 @@
     <section class="panel" data-panel="notice" hidden>
       <header class="page-head"><h1>공지</h1><p>길드 소식과 안내를 모아 봅니다. 로그인한 등급에 따라 보이는 공지가 다릅니다.</p></header>
       <section class="block" id="noticeComposerBlock" hidden>
-        <h2 class="block-title"><span>공지 작성 (간부 · 길마)</span></h2>
+        <h2 class="block-title"><span>공지 작성 (관리자 · 길마)</span></h2>
         <form id="noticeForm" class="char-form" autocomplete="off">
           <div class="form-row">
             <label class="grow">제목<input type="text" name="ntitle" maxlength="100" required></label>
@@ -122,7 +122,7 @@
     <!-- 레이드 -->
     <section class="panel" data-panel="raid" hidden>
       <header class="page-head"><h1>레이드</h1><p>정기 레이드 일정과 신청 안내입니다.</p></header>
-      <div class="banner" id="raidBanner">🔑 <b>레이드 신청은 로그인 후 이용할 수 있습니다.</b> 디스코드로 로그인하고 길마·간부의 승인을 받으면 이 화면에서 직접 신청합니다.</div>
+      <div class="banner" id="raidBanner">🔑 <b>레이드 신청은 로그인 후 이용할 수 있습니다.</b> 디스코드로 로그인하고 길마·관리자의 승인을 받으면 이 화면에서 직접 신청합니다.</div>
       <section class="block" id="raidSignupBlock" hidden>
         <h2 class="block-title"><span>레이드 신청</span></h2>
         <div id="raidSignup"></div>
@@ -154,11 +154,11 @@
         <div id="pastRaids"></div>
       </section>
       <section class="block" id="statsBlock" hidden>
-        <h2 class="block-title"><span>출석 통계 (간부 · 길마)</span></h2>
+        <h2 class="block-title"><span>출석 통계 (관리자 · 길마)</span></h2>
         <div id="attStats"></div>
       </section>
       <section class="block" id="raidAdminBlock" hidden>
-        <h2 class="block-title"><span>정기 레이드 설정 (간부 · 길마)</span></h2>
+        <h2 class="block-title"><span>정기 레이드 설정 (관리자 · 길마)</span></h2>
         <div id="raidAdmin"></div>
       </section>
     </section>
@@ -208,7 +208,7 @@
         <div class="placeholder lock">
           <div class="ph-icon">🔒</div>
           <h3>호드평화유지단 전용</h3>
-          <p><b>호드평화유지 N차 정기 총회</b> 같은 회의록은 <b>호드평화유지단(간부·길마)으로 로그인한 사람만</b> 볼 수 있습니다.</p>
+          <p><b>호드평화유지 N차 정기 총회</b> 같은 회의록은 <b>호드평화유지단(관리자·길마)으로 로그인한 사람만</b> 볼 수 있습니다.</p>
           <p class="warn">회의록은 공개 사이트에 올라가지 않습니다. 로그인과 권한 확인이 있는 데이터베이스에만 저장되고, 권한이 없는 사람에게는 내용이 전달되지 않습니다.</p>
         </div>
         <section class="block">
@@ -257,13 +257,13 @@
   </nav>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.js"></script>
-  <script src="config.js?v=20261130b"></script>
-  <script src="app.js?v=20261130b"></script>
-  <script src="auth.js?v=20261130b"></script>
-  <script src="members.js?v=20261130b"></script>
-  <script src="raids.js?v=20261130b"></script>
-  <script src="notices.js?v=20261130b"></script>
-  <script src="minutes.js?v=20261130b"></script>
-  <script src="records.js?v=20261130b"></script>
+  <script src="config.js?v=20261130c"></script>
+  <script src="app.js?v=20261130c"></script>
+  <script src="auth.js?v=20261130c"></script>
+  <script src="members.js?v=20261130c"></script>
+  <script src="raids.js?v=20261130c"></script>
+  <script src="notices.js?v=20261130c"></script>
+  <script src="minutes.js?v=20261130c"></script>
+  <script src="records.js?v=20261130c"></script>
 </body>
 </html>

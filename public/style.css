@@ -416,7 +416,10 @@ a.live-card:hover { border-color: var(--gold-hi); }
 .login-btn:hover:not(:disabled) { color: #fff; border-color: #fff; }
 .rank-badge { padding: 1px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: var(--gold); color: #1b1608; }
 .rank-badge.r-pending { background: #6e6144; color: #f3e7c3; }
-.rank-badge.r-master, .rank-badge.r-officer { background: var(--horde); color: #fff; }
+.rank-badge.r-master { background: var(--horde); color: #fff; }
+.rank-badge.r-officer { background: #8a4fd6; color: #fff; }
+.rank-badge.r-raid_leader { background: #2f8fd6; color: #fff; }
+.rank-badge.r-member, .rank-badge.r-newbie { background: #5b5f68; color: #f1f1f1; }
 .placeholder.ok { border-style: solid; border-color: var(--green); }
 .placeholder .btn { margin-top: 14px; }
 

@@ -70,7 +70,16 @@
     <label>제목<input type="text" name="atitle" maxlength="120" value="${esc(a.title || '')}"></label>
     <label>논의 내용<textarea name="adisc" rows="3">${esc(a.discussion || '')}</textarea></label>
     <label>결정 사항<textarea name="adec" rows="2">${esc(a.decision || '')}</textarea></label>
+    <label>한눈에 보기 요약 <small>(위쪽 요약 카드에 보이는 한두 줄. 비우면 결정 사항이 대신 나옵니다)</small><textarea name="asum" rows="2">${esc(a.summary || '')}</textarea></label>
   </div>`;
+  // 주요 날짜 (맨 위 날짜 카드). 안건 목록(agenda)에 kind:'date' 로 함께 저장한다 — 날짜표시·이름·메모
+  const dateRow = (d = {}) => `<div class="m-row date-row">
+    <label>날짜<input type="text" name="dwhen" maxlength="30" placeholder="예: 12/11–13" value="${esc(d.title || '')}"></label>
+    <label class="grow">이름<input type="text" name="dname" maxlength="80" value="${esc(d.discussion || '')}"></label>
+    <label class="grow">메모<input type="text" name="dnote" maxlength="120" value="${esc(d.decision || '')}"></label>
+    <button class="btn small danger" type="button" data-rm>삭제</button>
+  </div>`;
+  const isDate = (a) => a && a.kind === 'date';
   const actionRow = (a = {}) => `<div class="m-row action-row">
     <label class="grow">할 일<input type="text" name="ktask" maxlength="200" value="${esc(a.task || '')}"></label>
     <label>담당<input type="text" name="kowner" maxlength="40" value="${esc(a.owner || '')}"></label>
@@ -108,28 +117,37 @@
   function heroHtml(m) {
     const chips = (m.attendees || []).map(person).map((p) => `<span class="mh-chip"><i>${p.mark}</i>${esc(p.name)}</span>`).join('');
     const abs = (m.absentees || []).map(person).map((p) => `<span class="mh-chip off">${esc(p.name)} · 불참</span>`).join('');
-    const tiles = (m.agenda || []).filter((a) => a.title).map((a, i) => {
-      const body = a.decision || a.discussion || '';
-      return `<div class="mh-tile c${i % 6}"><span class="mh-k">${esc(a.title)}</span><span class="mh-v">${esc(oneLine(body, 110))}</span></div>`;
+    const items = (m.agenda || []).filter((a) => !isDate(a) && (a.title || a.discussion || a.decision));
+    const dates = (m.agenda || []).filter((a) => isDate(a) && (a.title || a.discussion));
+    const dateCards = dates.map((d, i) => `<div class="mh-date${i === dates.length - 1 ? ' key' : ''}"><span class="mh-d">${esc(d.title)}</span><b>${esc(d.discussion)}</b>${d.decision ? `<span class="mh-dn">${esc(d.decision)}</span>` : ''}</div>`).join('');
+    const tiles = items.filter((a) => a.title).map((a, i) => {
+      const body = a.summary || oneLine(a.decision || a.discussion || '', 110);
+      return `<div class="mh-tile c${i % 6}"><span class="mh-k">${esc(a.title)}</span><span class="mh-v">${esc(body)}</span></div>`;
     }).join('');
+    const detail = items.map((a) => `<section class="mh-card"><h3>${esc(a.title)}</h3>${a.discussion ? `<p class="mh-p">${esc(a.discussion)}</p>` : ''}${a.decision ? `<span class="mh-lbl dec">결정</span><p class="mh-p">${esc(a.decision)}</p>` : ''}</section>`).join('');
     const todos = (m.actions || []).filter((a) => !a.done).map((a) => `<span><b>${esc(a.owner || '전체')}</b>${esc(a.task)}${a.due ? ` · ${esc(shortDate(a.due))}` : ''}</span>`).join('');
+    const quests = (m.actions || []).filter((a) => a.task).map((a) => `<div class="mh-quest${a.done ? ' done' : ''}"><span class="mh-who">${esc(a.owner || '전체')}</span><span class="mh-qt">${esc(a.task)}</span><span class="mh-due">${a.due ? esc(shortDate(a.due)) : '기한 없음'}${a.done ? ' · 완료' : ''}</span></div>`).join('');
     return `<header class="mh-banner">
         <div class="mh-eyebrow">Guild Officer Council · Vol.${esc(m.number)}</div>
         <h2 class="mh-title">${esc(m.title)}</h2>
         <div class="mh-sub">제${esc(m.number)}회 길드 관리자 정모 회의록</div>
         <div class="mh-meta"><span>🗓 <b>${esc(fmtKo(m.held_at))}</b></span>${m.place ? `<span>장소 · ${esc(m.place)}</span>` : ''}${m.secretary ? `<span>서기 · ${esc(m.secretary)}</span>` : ''}${chips}${abs}</div>
       </header>
-      ${tiles ? `<div class="mh-sec">한눈에 보기 <small>안건별 결정·핵심</small></div><div class="mh-sum">${tiles}</div>` : ''}
-      ${todos ? `<div class="mh-sec">해야 할 일 <small>아직 안 끝난 후속 조치</small></div><div class="mh-todo">${todos}</div>` : ''}
+      ${dateCards ? `<div class="mh-dates">${dateCards}</div>` : ''}
+      ${tiles ? `<div class="mh-sec">한눈에 보기 <small>결정된 것만 요약</small></div><div class="mh-sum">${tiles}</div>` : ''}
+      ${todos ? `<div class="mh-sec">해야 할 일 <small>한 줄 요약</small></div><div class="mh-todo">${todos}</div>` : ''}
+      ${detail ? `<div class="mh-sec">상세 회의록 <small>논의 내용과 결정 사항</small></div><div class="mh-detail">${detail}</div>` : ''}
+      ${quests ? `<div class="mh-sec">퀘스트 로그 <small>회의 후 할 일 전체</small></div><div class="mh-quests">${quests}</div>` : ''}
       ${m.next_meeting_at ? `<p class="mh-next">다음 회의 · <b>${esc(fmtKo(m.next_meeting_at))}</b></p>` : ''}
-      <div class="mh-sec">상세 회의록 <small>논의 내용과 결정 사항 (아래에서 고칠 수 있어요)</small></div>`;
+      <p class="mh-foot">FOR THE HORDE · 호드 평화 유지단</p>`;
   }
 
   async function renderEditor() {
     const m = current;
     const isFinal = m.status === 'final';
     app.innerHTML = `
-      ${current.id ? heroHtml(m) : ''}
+      ${current.id ? `<div class="minutes-bar"><button class="btn small" type="button" data-do="back">← 목록으로</button><span class="st-badge ${isFinal ? 'st-confirmed' : 'st-waitlist'}">${isFinal ? '확정됨' : '작성 중'}</span></div>${heroHtml(m)}` : ''}
+      <details class="mh-edit"${current.id ? '' : ' open'}><summary>✏️ 수정하기 · 저장 · 이미지 · 공지</summary>
       <form id="mForm" class="m-form" autocomplete="off">
         <div class="minutes-bar"><button class="btn small" type="button" data-do="back">← 목록으로</button><span class="st-badge ${isFinal ? 'st-confirmed' : 'st-waitlist'}">${isFinal ? '확정됨' : '작성 중'}</span></div>
         ${isFinal ? '<div class="banner">확정된 회의록입니다. 고쳐서 저장하면 <b>고치기 전 내용이 수정 이력에 남습니다.</b></div>' : ''}
@@ -144,8 +162,11 @@
           <label class="grow">참석자 <small>(쉼표 또는 줄바꿈으로 구분)</small><textarea name="matt" rows="2">${esc((m.attendees || []).join(', '))}</textarea></label>
           <label class="grow">불참자<textarea name="mabs" rows="2">${esc((m.absentees || []).join(', '))}</textarea></label>
         </div>
+        <h3 class="sub-title">주요 날짜 <small class="muted">(맨 위 날짜 카드. 마지막 줄이 빨갛게 강조됩니다)</small></h3>
+        <div id="dateRows">${(m.agenda || []).filter(isDate).map(dateRow).join('')}</div>
+        <button class="btn small" type="button" data-add="date">＋ 주요 날짜 추가</button>
         <h3 class="sub-title">안건</h3>
-        <div id="agendaRows">${(m.agenda || []).map(agendaRow).join('')}</div>
+        <div id="agendaRows">${(m.agenda || []).filter((a) => !isDate(a)).map(agendaRow).join('')}</div>
         <button class="btn small" type="button" data-add="agenda">＋ 안건 추가</button>
         <h3 class="sub-title">후속 조치 <small class="muted">(이전 회의의 끝나지 않은 일이 자동으로 들어옵니다)</small></h3>
         <div id="actionRows">${(m.actions || []).map(actionRow).join('')}</div>
@@ -168,7 +189,7 @@
           ${current.id && !isFinal ? '<button class="btn danger" type="button" data-do="delete">이 회의록 삭제</button>' : ''}
         </div>
         <div id="revBox"></div>
-      </form>`;
+      </form></details>`;
     if (current.id && isFinal) loadRevisions();
   }
 
@@ -192,7 +213,10 @@
       secretary: e.msec.value.trim() || null,
       attendees: splitNames(e.matt.value),
       absentees: splitNames(e.mabs.value),
-      agenda: rowVals('.agenda-row', (r) => ({ title: r.querySelector('[name=atitle]').value.trim(), discussion: r.querySelector('[name=adisc]').value.trim(), decision: r.querySelector('[name=adec]').value.trim() })).filter((a) => a.title || a.discussion || a.decision),
+      agenda: [
+        ...rowVals('.date-row', (r) => ({ kind: 'date', title: r.querySelector('[name=dwhen]').value.trim(), discussion: r.querySelector('[name=dname]').value.trim(), decision: r.querySelector('[name=dnote]').value.trim() })).filter((a) => a.title || a.discussion),
+        ...rowVals('.agenda-row', (r) => ({ title: r.querySelector('[name=atitle]').value.trim(), discussion: r.querySelector('[name=adisc]').value.trim(), decision: r.querySelector('[name=adec]').value.trim(), summary: r.querySelector('[name=asum]').value.trim() })).filter((a) => a.title || a.discussion || a.decision),
+      ],
       actions: rowVals('.action-row', (r) => ({ task: r.querySelector('[name=ktask]').value.trim(), owner: r.querySelector('[name=kowner]').value.trim(), due: r.querySelector('[name=kdue]').value || null, done: r.querySelector('[name=kdone]').checked })).filter((a) => a.task),
       next_meeting_at: fromInput(e.mnext.value),
       public_summary: e.msum.value.trim() || null,
@@ -230,8 +254,9 @@
   app.addEventListener('click', async (e) => {
     const add = e.target.closest('[data-add]');
     if (add) {
-      const html = add.dataset.add === 'agenda' ? agendaRow() : actionRow();
-      $(add.dataset.add === 'agenda' ? 'agendaRows' : 'actionRows').insertAdjacentHTML('beforeend', html);
+      const kind = add.dataset.add;
+      const html = kind === 'agenda' ? agendaRow() : kind === 'date' ? dateRow() : actionRow();
+      $(kind === 'agenda' ? 'agendaRows' : kind === 'date' ? 'dateRows' : 'actionRows').insertAdjacentHTML('beforeend', html);
       return;
     }
     if (e.target.closest('[data-rm]')) {
@@ -457,7 +482,7 @@
       chipRow('참석', m.attendees, 'rgba(232,192,90,.18)', '#ffe8a0');
       chipRow('불참', m.absentees, 'rgba(255,255,255,.08)', '#b8b09a');
 
-      const agenda = (m.agenda || []).filter((a) => a.title || a.discussion || a.decision);
+      const agenda = (m.agenda || []).filter((a) => !isDate(a) && (a.title || a.discussion || a.decision));
       if (agenda.length) {
         section('주요 안건');
         agenda.forEach((a, i) => {

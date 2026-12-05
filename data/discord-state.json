@@ -10,6 +10,8 @@
     "guild-first-raid"
   ],
   "seenItems": [
+    "wowhead-384110",
+    "wowhead-384109",
     "wowhead-384100",
     "wowhead-384099",
     "wowhead-384097",
@@ -227,6 +229,7 @@
     "wowhead-383602"
   ],
   "reminded": [
-    "guild-briefing-1@D0"
+    "guild-briefing-1@D0",
+    "guild-briefing-2@D1"
   ]
 }

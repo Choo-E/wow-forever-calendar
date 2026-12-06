@@ -234,5 +234,7 @@
     "guild-briefing-2@D1",
     "guild-briefing-2@D0"
   ],
-  "announced": []
+  "announced": [
+    "raid-briefing-2"
+  ]
 }

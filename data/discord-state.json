@@ -1,12 +1,17 @@
 {
   "messageId": "1566410865417134191",
-  "hash": "79675ea5cd0ea0f8bb9f97ea053036b54fcc442e5485a2bff02c00453de68bad",
+  "hash": "b84bdf9060a24f89fea19a83365bb9d66dbca14dd1cb93ae2f0237099c9e2ad3",
   "seen": [
     "guild-launch-week",
     "guild-anniversary",
     "guild-woori-city-live",
     "guild-briefing-1",
     "guild-briefing-2",
+    "guild-raid1-signup",
+    "guild-raid1-fri-10",
+    "guild-raid1-sat-10",
+    "guild-raid1-sat-40",
+    "guild-raid1-sun-20",
     "guild-first-raid"
   ],
   "seenItems": [
@@ -232,7 +237,8 @@
   "reminded": [
     "guild-briefing-1@D0",
     "guild-briefing-2@D1",
-    "guild-briefing-2@D0"
+    "guild-briefing-2@D0",
+    "guild-raid1-signup@D1"
   ],
   "announced": [
     "raid-briefing-2"

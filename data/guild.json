@@ -46,6 +46,46 @@
       "note": "길드 디스코드방에서 진행. 길드 레이드 운영 방안, 준비사항, 만렙 후 해야 할 것 설명. 길드 레이드 참석 예정자는 참석해 주세요"
     },
     {
+      "id": "guild-raid1-signup",
+      "title": "1주차 레이드 신청 기간",
+      "date": "2026-12-07",
+      "endDate": "2026-12-09",
+      "note": "월 22:00부터 수 20:00까지. 신청 레이드 공대장에게 디스코드 DM (양식: 레이드 일정·캐릭터명·직업 특성·부특 스왑 여부·평균 템렙). 신청 조건: 템렙 58, DBM 필수",
+      "url": "https://choo-e.github.io/wow-forever-calendar/briefing/raid-2/"
+    },
+    {
+      "id": "guild-raid1-fri-10",
+      "title": "1주차 레이드 · 10인 지하 심굴 (공대장 오이)",
+      "date": "2026-12-11",
+      "time": "20:00",
+      "note": "3탐+a. 레이드 시 디스코드 참석 필수",
+      "url": "https://choo-e.github.io/wow-forever-calendar/briefing/raid-2/"
+    },
+    {
+      "id": "guild-raid1-sat-10",
+      "title": "1주차 레이드 · 10인 지하 심굴 (공대장 추이)",
+      "date": "2026-12-12",
+      "time": "14:00",
+      "note": "4탐, 8넴. 방송 송출. 레이드 시 디스코드 참석 필수",
+      "url": "https://choo-e.github.io/wow-forever-calendar/briefing/raid-2/"
+    },
+    {
+      "id": "guild-raid1-sat-40",
+      "title": "1주차 레이드 · 40인 오닉시아의 둥지 (공대장 추이)",
+      "date": "2026-12-12",
+      "time": "20:00",
+      "note": "4탐+0.5탐, 1넴. 방송 송출. 오닉시아 입장 퀘스트(아뮬렛) 필요",
+      "url": "https://choo-e.github.io/wow-forever-calendar/briefing/raid-2/"
+    },
+    {
+      "id": "guild-raid1-sun-20",
+      "title": "1주차 레이드 · 20인 하이잘 정상 (공대장 추이)",
+      "date": "2026-12-13",
+      "time": "20:00",
+      "note": "4탐+0.5탐, 13넴. 방송 송출",
+      "url": "https://choo-e.github.io/wow-forever-calendar/briefing/raid-2/"
+    },
+    {
       "id": "guild-first-raid",
       "title": "첫 길드 레이드",
       "date": "2026-12-11",

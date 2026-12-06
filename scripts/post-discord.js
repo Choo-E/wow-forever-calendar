@@ -280,6 +280,31 @@ if (newPatches.length) {
   console.log(`새 패치·핫픽스 알림 ${newPatches.length}건 전송`);
 }
 
+// ───── 공지 링크 카드: data/announcements.json 의 항목을 한 번씩 올린다 ─────
+// 같은 실행에서 배포가 끝나기 전에는 페이지·썸네일 주소가 아직 열리지 않으므로, 둘 다 열릴 때만 올리고 아니면 다음 실행(30분 뒤)으로 미룬다.
+const announced = new Set(state.announced || []);
+const reachable = async (url) => {
+  try {
+    return (await fetch(url, { method: 'GET', headers: { 'Cache-Control': 'no-cache' } })).ok;
+  } catch {
+    return false;
+  }
+};
+for (const a of await readJson(join(ROOT, 'data', 'announcements.json'), [])) {
+  if (!a.id || announced.has(a.id)) continue;
+  if (!(await reachable(a.url)) || (a.image && !(await reachable(a.image)))) {
+    console.log(`공지 "${a.id}": 페이지가 아직 열리지 않아 다음 실행으로 미룹니다.`);
+    continue;
+  }
+  await call('POST', WEBHOOK, {
+    allowed_mentions: { parse: [] },
+    embeds: [{ title: a.title, url: a.url, description: a.description, color: Number(a.color) || 0xb3261e, ...(a.image ? { image: { url: a.image } } : {}) }],
+  });
+  announced.add(a.id);
+  console.log(`공지 카드 전송: ${a.id}`);
+}
+next.announced = [...announced];
+
 if (newEvents.length) {
   const sent = await sendEventAlert(newEvents);
   console.log(`새 일정 알림 ${newEvents.length}건 전송 (${sent ? '이미지 카드' : '글자만'})`);

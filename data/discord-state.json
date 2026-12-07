@@ -15,6 +15,7 @@
     "guild-first-raid"
   ],
   "seenItems": [
+    "wowhead-384119",
     "wowhead-384058",
     "wowhead-384110",
     "wowhead-384109",
@@ -238,7 +239,8 @@
     "guild-briefing-1@D0",
     "guild-briefing-2@D1",
     "guild-briefing-2@D0",
-    "guild-raid1-signup@D1"
+    "guild-raid1-signup@D1",
+    "guild-raid1-signup@D0"
   ],
   "announced": [
     "raid-briefing-2"

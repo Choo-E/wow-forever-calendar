@@ -1,6 +1,6 @@
 {
   "messageId": "1566410865417134191",
-  "hash": "4b43fabf3742b10b1cda2ec74136eb7a29f282973d0df75037186b0d21f3263e",
+  "hash": "50d3127980c599a948a478d2c9e1deab851354f5616a72d9dca57d712b7467f5",
   "seen": [
     "guild-launch-week",
     "guild-anniversary",
@@ -15,6 +15,16 @@
     "guild-first-raid"
   ],
   "seenItems": [
+    "wowhead-384193",
+    "wowhead-384192",
+    "wowhead-384190",
+    "wowhead-384188",
+    "wowhead-384180",
+    "wowhead-384178",
+    "wowhead-384183",
+    "wowhead-384182",
+    "wowhead-384181",
+    "wowhead-384160",
     "wowhead-384176",
     "wowhead-384174",
     "wowhead-384172",
@@ -267,7 +277,11 @@
     "guild-raid1-signup@D1",
     "guild-raid1-signup@D0",
     "guild-raid1-fri-10@D1",
-    "guild-first-raid@D1"
+    "guild-first-raid@D1",
+    "guild-raid1-sat-10@D1",
+    "guild-raid1-sat-40@D1",
+    "guild-raid1-fri-10@D0",
+    "guild-first-raid@D0"
   ],
   "announced": [
     "raid-briefing-2"

@@ -1,6 +1,6 @@
 {
   "messageId": "1566410865417134191",
-  "hash": "0d9309f279af491b3157566b4970ce8cc7dd629ab89f58adb54226efa1dfd334",
+  "hash": "5d452429b051504bbccbc332fc90bac9f9a870102c4fa515df12e67b53a567e8",
   "seen": [
     "guild-launch-week",
     "guild-anniversary",
@@ -15,6 +15,7 @@
     "guild-first-raid"
   ],
   "seenItems": [
+    "wowhead-384336",
     "wowhead-384329",
     "wowhead-384328",
     "wowhead-384327",
@@ -313,8 +314,7 @@
     "wowhead-383652",
     "wowhead-383656",
     "wowhead-383649",
-    "wowhead-383653",
-    "wowhead-383650"
+    "wowhead-383653"
   ],
   "reminded": [
     "guild-briefing-1@D0",

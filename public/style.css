@@ -785,3 +785,8 @@ input[type="date"]::-webkit-calendar-picker-indicator, input[type="time"]::-webk
 /* 전투정보실 링크 버튼 */
 a.btn.armory { text-decoration: none; display: inline-flex; align-items: center; color: var(--ink); border-color: var(--line); background: var(--panel-2); white-space: nowrap; }
 a.btn.armory:hover { border-color: var(--gold); color: var(--gold-hi); }
+
+/* 캐릭터 이름 점검 경고 · 이름 규칙 안내 */
+.char-row{flex-wrap:wrap}
+.char-warn{flex:1 0 100%;margin-top:8px;padding:8px 10px;border:1px solid #e0a040;border-radius:8px;background:rgba(224,160,64,.12);color:#f3d9a4;font-size:.9rem;line-height:1.5}
+.name-rule{margin:6px 0 12px;line-height:1.6}

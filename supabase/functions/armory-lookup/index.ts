@@ -102,7 +102,8 @@ Deno.serve(async (req) => {
       }
     }
 
-    const out: Record<string, unknown> = { class: profile.character_class?.name ?? null, level: profile.level ?? null, ilvl, spec };
+    const fullName = [profile.name, profile.surname].filter((x: unknown) => typeof x === 'string' && x).join(' ');
+    const out: Record<string, unknown> = { name: fullName || null, class: profile.character_class?.name ?? null, level: profile.level ?? null, ilvl, spec };
     if (debug) out.debug = { profileKeys: Object.keys(profile), specKeys: specRaw && typeof specRaw === 'object' ? Object.keys(specRaw as object) : null, equipment: eqDebug };
     return json(out);
   } catch (err) {

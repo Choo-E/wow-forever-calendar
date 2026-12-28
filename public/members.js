@@ -126,11 +126,12 @@
     const pendingNote = ctx.rank === 'pending' ? '<div class="banner">⏳ 승인 전에도 캐릭터를 등록해 둘 수 있습니다. 길마·관리자가 승인할 때 참고합니다. 명단에는 승인 후에 나타납니다.</div>' : '';
     const classOpts = (G ? G.CLASSES : CLASSES).map((c) => `<option>${c}</option>`).join('');
     box.innerHTML = `${pendingNote}
-      <div class="char-list">${list.length ? list.map((c) => `<div class="char-row"><div class="char-info"><b>${c.is_main ? '<span class="star" title="대표 캐릭터">★</span> ' : ''}${esc(c.name)}</b><span>${esc(c.class)}</span>${specText(c) ? `<span>${specText(c)}</span>` : ''}${roleTag(c.role)}${c.ilvl ? `<span class="muted">템렙 ${esc(c.ilvl)}</span>` : ''}</div><div class="char-actions">${c.is_main ? '' : `<button class="btn small" data-main="${esc(c.id)}" type="button">대표로</button>`}<button class="btn small danger" data-del="${esc(c.id)}" type="button">삭제</button></div></div>`).join('') : '<div class="empty">아직 등록한 캐릭터가 없습니다.</div>'}</div>
+      <div class="char-list">${list.length ? list.map((c) => `<div class="char-row" data-cid="${esc(c.id)}" data-cname="${esc(c.name)}"><div class="char-info"><b>${c.is_main ? '<span class="star" title="대표 캐릭터">★</span> ' : ''}${esc(c.name)}</b><span>${esc(c.class)}</span>${specText(c) ? `<span>${specText(c)}</span>` : ''}${roleTag(c.role)}${c.ilvl ? `<span class="muted">템렙 ${esc(c.ilvl)}</span>` : ''}</div><div class="char-actions"><a class="btn small armory" href="https://worldofwarcraft.blizzard.com/ko-kr/forever/kr/armory/character/${encodeURIComponent(String(c.name).trim().replace(/\s+/g, '-'))}" target="_blank" rel="noopener noreferrer" title="블리자드 전투정보실에서 이 이름이 보이는지 확인">전투정보실 ↗</a>${c.is_main ? '' : `<button class="btn small" data-main="${esc(c.id)}" type="button">대표로</button>`}<button class="btn small danger" data-del="${esc(c.id)}" type="button">삭제</button></div></div>`).join('') : '<div class="empty">아직 등록한 캐릭터가 없습니다.</div>'}</div>
       <form id="charForm" class="char-form">
         <h3>캐릭터 추가 <small>(${list.length}/10)</small></h3>
+        <div class="banner name-rule">✍️ <b>캐릭터 이름은 인게임과 띄어쓰기까지 똑같이</b> 적어 주세요.<br>예) 인게임 이름이 <b>헤 야</b>이면 "헤야"가 아니라 <b>"헤 야"</b>, <b>솔직한 차차술</b>이면 <b>"솔직한 차차술"</b>로 적습니다. 등록할 때 블리자드 전투정보실에서 이름을 확인하고, 없는 이름이면 등록되지 않아요.</div>
         <div class="form-row">
-          <label class="grow">이름<input id="cName" type="text" maxlength="30" required autocomplete="off" placeholder="인게임 캐릭터 이름 (성까지 정확하게)"></label>
+          <label class="grow">이름<input id="cName" type="text" maxlength="30" required autocomplete="off" placeholder="인게임 이름 그대로 (띄어쓰기 포함) 예: 솔직한 차차술"></label>
           ${G ? '<button class="btn" id="cLookup" type="button" title="캐릭터 이름만 치면 블리자드 전투정보실에서 직업·템레벨을 가져옵니다">🔎 전투정보실에서 불러오기</button>' : ''}
         </div>
         <div class="form-row">
@@ -143,7 +144,7 @@
           <label>스왑 특성<select id="cSwapSpec" disabled></select></label>
           <button class="btn" type="submit"${list.length >= 10 ? ' disabled' : ''}>등록</button>
         </div>` : `<div class="form-row"><button class="btn" type="submit"${list.length >= 10 ? ' disabled' : ''}>등록</button></div>`}
-        <p class="hint">이름은 인게임과 똑같이 적어 주세요. 같은 이름은 한 번만 등록할 수 있습니다. 여기 적은 특성·스왑·템레벨은 레이드 신청 때 기본값으로 불러옵니다.</p>
+        <p class="hint">이름은 인게임과 띄어쓰기까지 똑같이 적어 주세요. "🔎 전투정보실에서 불러오기"를 누르면 직업·특성이 자동으로 채워져요. 같은 이름은 한 번만 등록할 수 있습니다. 여기 적은 특성·스왑·템레벨은 레이드 신청 때 기본값으로 불러옵니다.</p>
       </form>`;
 
     const form = box.querySelector('#charForm');
@@ -184,8 +185,26 @@
 
     form.onsubmit = async (e) => {
       e.preventDefault();
-      const name = $('cName').value.trim();
+      let name = $('cName').value.trim();
       if (!name) return toast('캐릭터 이름을 입력해 주세요.', false);
+      const sbtn = form.querySelector('button[type=submit]');
+      if (G && sbtn) {
+        sbtn.disabled = true;
+        sbtn.textContent = '이름 확인 중…';
+        try {
+          const v = await G.armory(name);
+          if (v && v.name) name = v.name; // 전투정보실의 정식 이름(띄어쓰기 포함)으로 저장
+        } catch (err) {
+          if (/찾지 못/.test(err.message || '')) {
+            sbtn.disabled = false;
+            sbtn.textContent = '등록';
+            return toast(`전투정보실에서 "${name}" 캐릭터를 찾지 못했어요. 인게임 이름과 띄어쓰기까지 똑같은지 확인해 주세요. (예: 헤야 ✗ → 헤 야 ○)`, false);
+          }
+          // 그 밖의 오류(전투정보실 점검 등)는 막지 않고 그대로 등록한다
+        }
+        sbtn.disabled = false;
+        sbtn.textContent = '등록';
+      }
       const row = { owner: ctx.userId, name, class: $('cClass').value, is_main: list.length === 0 };
       if (hasSpecs) {
         const spec = $('cSpec').value;
@@ -205,6 +224,27 @@
       toast(`${name} 등록 완료`);
       refreshAll();
     };
+    // 이미 등록한 캐릭터: 전투정보실에서 이름이 확인되는지 점검 (못 찾으면 다시 등록하라고 안내)
+    if (G && list.length) {
+      const cache = (() => { try { return JSON.parse(sessionStorage.getItem('hl-armory-check') || '{}'); } catch (_) { return {}; } })();
+      list.forEach(async (c) => {
+        const row = box.querySelector('.char-row[data-cid="' + c.id + '"]');
+        if (!row) return;
+        let bad = cache[c.name] === 0;
+        if (cache[c.name] === undefined) {
+          try {
+            await G.armory(c.name);
+            cache[c.name] = 1;
+          } catch (err) {
+            if (/찾지 못/.test(err.message || '')) { cache[c.name] = 0; bad = true; }
+          }
+          try { sessionStorage.setItem('hl-armory-check', JSON.stringify(cache)); } catch (_) {}
+        }
+        if (bad && row.isConnected) {
+          row.insertAdjacentHTML('beforeend', '<div class="char-warn">⚠️ 전투정보실에서 이 이름을 찾지 못했어요. 인게임 이름과 <b>띄어쓰기까지</b> 같은지 확인하고, 다르면 <b>삭제한 뒤 정확한 이름으로 다시 등록</b>해 주세요. (예: 헤야 → 헤 야) 레이드 신청 때 이름이 다르면 편성에서 혼선이 생겨요.</div>');
+        }
+      });
+    }
     box.querySelectorAll('[data-del]').forEach((b) => {
       b.onclick = async () => {
         const { error: err } = await sb.from('characters').delete().eq('id', b.dataset.del);
@@ -229,7 +269,7 @@
     const list = ctx.rank === 'master' ? [...base, 'raid_leader', 'officer'] : base;
     return list.map((r) => `<option value="${r}"${r === selected ? ' selected' : ''}>${RANK[r]}</option>`).join('');
   }
-  const charLine = (cs) => (cs && cs.length ? cs.map((c) => `${c.is_main ? '★' : ''}${esc(c.name)} <small>(${esc(c.class)}·${esc(ROLES[c.role] || c.role)})</small>`).join(', ') : '<small>등록한 캐릭터 없음</small>');
+  const charLine = (cs) => (cs && cs.length ? cs.map((c) => `${esc(c.name)} <small>(${esc(c.class)}·${esc(ROLES[c.role] || c.role)})</small>`).join(', ') : '<small>등록한 캐릭터 없음</small>');
   const avatarImg = (u) => (safeAvatar(u) ? `<img src="${esc(safeAvatar(u))}" alt="" width="28" height="28" class="avatar">` : '<span class="avatar ph"></span>');
 
   async function loadAdmin() {

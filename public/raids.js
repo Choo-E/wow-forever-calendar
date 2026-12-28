@@ -810,6 +810,11 @@
       return;
     }
     const tpls = t.data || [];
+    if (!chars.length) {
+      // 공대장도 캐릭터를 최소 1개 등록해야 모집을 올릴 수 있다 (데이터베이스도 같은 규칙으로 막는다)
+      adminBox.innerHTML = '<div class="banner">🧑‍✈️ <b>공격대 모집을 올리려면 먼저 내 캐릭터를 1개 이상 등록해야 해요.</b><br><a href="#/member">멤버 탭에서 캐릭터 등록하기 →</a> (인게임 이름 그대로, 띄어쓰기까지 정확히)</div>';
+      return;
+    }
     const keep = adminBox.querySelector('form.recruit-form');
     if (!keep) {
       adminBox.innerHTML = `${recruitForm()}<div id="tplList"></div>`;

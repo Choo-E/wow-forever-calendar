@@ -77,8 +77,14 @@ Deno.serve(async (req) => {
     const profile = await pr.json();
 
     let ilvl: number | null = profile.equipped_item_level ?? profile.average_item_level ?? null;
+    let eqDebug: unknown = null;
     if (ilvl == null) {
       const er = await get('/equipment');
+      if (debug) {
+        const j = er.ok ? await er.clone().json() : null;
+        const first = j && typeof j === 'object' ? ((j as any).equipped_items ?? [])[0] : null;
+        eqDebug = { status: er.status, keys: j ? Object.keys(j) : null, firstItemKeys: first ? Object.keys(first) : null, firstLevel: first?.level ?? null, firstSlot: first?.slot ?? null, count: j ? ((j as any).equipped_items ?? []).length : null };
+      }
       if (er.ok) {
         const items = ((await er.json()).equipped_items ?? []).filter((i: any) => !['SHIRT', 'TABARD'].includes(i.slot?.type));
         const lv = items.map((i: any) => i.level?.value).filter((x: unknown) => typeof x === 'number') as number[];
@@ -97,7 +103,7 @@ Deno.serve(async (req) => {
     }
 
     const out: Record<string, unknown> = { class: profile.character_class?.name ?? null, level: profile.level ?? null, ilvl, spec };
-    if (debug) out.debug = { profileKeys: Object.keys(profile), specKeys: specRaw && typeof specRaw === 'object' ? Object.keys(specRaw as object) : null };
+    if (debug) out.debug = { profileKeys: Object.keys(profile), specKeys: specRaw && typeof specRaw === 'object' ? Object.keys(specRaw as object) : null, equipment: eqDebug };
     return json(out);
   } catch (err) {
     return json({ error: String((err as Error)?.message ?? err) });

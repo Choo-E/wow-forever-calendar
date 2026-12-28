@@ -503,7 +503,10 @@ function renderRaids() {
   const r = raidInfo();
   const list = $('raidList');
   if (!r) {
-    list.innerHTML = '<div class="empty">등록된 정기 레이드가 없습니다.</div>';
+    // 옛 보기 전용 정기 레이드가 없으면 이 영역을 통째로 숨긴다 (모집은 공대장이 올린 것만 보인다)
+    list.innerHTML = '';
+    const blk = list.closest('.block');
+    if (blk) blk.hidden = true;
     return;
   }
   $('raidTitle').textContent = r.status ? `정기 레이드 (${r.status})` : '정기 레이드';

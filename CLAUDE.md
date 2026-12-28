@@ -87,7 +87,9 @@ WoW: Forever 관련 일정·패치·이벤트를 모아 보여주는 웹앱. 사
 - `public/gamedata.js`: 직업 목록·특성 표 로더·전투정보실 조회(`armory-lookup`) 공용
 - Edge Function(`supabase/functions/`): `notify-accept`(수락 DM, 비밀값 `DISCORD_BOT_TOKEN`), `armory-lookup`(블리자드 API, `BLIZZARD_CLIENT_ID/SECRET`). 배포·비밀값 설정은 `docs/stage5-setup.md`. **비밀값은 Supabase Secrets에만 둔다**
 - 2026-12-28 `stage5-recruit.sql` 을 Supabase(운영)에 실행 완료. 되돌림 방식의 함수 시험(모집 생성·반복 저장·신청·수락·외부 인원·편성 집계·주간 열기)과 pg_cron 예약(`open-week-raids`, `0 15 * * 0`) 확인
-- 미시험: 실제 사이트 화면에서 신청→수락(로그인 상태), 다른 사람 계정 입장, DM 전송(서버 함수 배포 전), 전투정보실 응답 모양(특성 추정), 월요일 0시 실제 자동 열기, 폰 화면
+- 2026-12-28 **편성 화면 개편(월레 방식)** — `supabase/stage5b-roster.sql` 운영 실행 완료(`raids.roster_confirmed_at`, `confirm_roster`, `get_roster_info`, `seat_companion`; 되돌림 시험 통과). 편성안은 **하나만**. 흐름: 역할별 자리 카드(탱/힐/딜, ＋/− 로 정원 조절) → 아래 "앉힐 사람"(신청자 / 이전에 함께했던 사람 / 외부 인원 추가)에서 **앉히기(DM 안 감)** → 공대장이 **편성 확정** → "확정 DM 보내기"로 길드원에게 한 번에 전송(사람별 DM 전송됨/못 받음/실패 표시, 확정 뒤 추가된 사람은 "못 받음"으로 남아 다시 보냄). 외부 인원은 DM 없음. `notify-accept` 는 확정 전에는 거절하며 2026-12-28 대시보드 편집기로 재배포함(Verify JWT 꺼짐 유지)
+- DM 봇: 앱 "오늘도 평화로운 호드생활", 토큰은 Supabase Secrets `DISCORD_BOT_TOKEN`. "오늘도 평화로운 호드생활" 서버에만 초대됨("오평호! 공격대!" 서버는 미초대)
+- 미시험: 새 편성 화면의 실제 모양(가짜 모집으로 확인 필요), 확정 DM 실제 전송, 폰 화면, 실제 사이트 화면에서 신청→수락(로그인 상태), 다른 사람 계정 입장, DM 전송(서버 함수 배포 전), 전투정보실 응답 모양(특성 추정), 월요일 0시 실제 자동 열기, 폰 화면
 
 ## 공지·회의록·출석 (4단계)
 - `supabase/stage4-records.sql`: `meetings`(회의록), `meeting_revisions`(확정 후 수정 이력, 트리거가 자동 기록), `raid_results`, `raid_attendance` 표와 함수(`get_past_raids`, `get_raid_attendance`, `record_attendance`, `save_raid_result`, `get_attendance_stats`). 바꿨으면 Supabase SQL Editor에서 다시 실행(여러 번 실행해도 안전)

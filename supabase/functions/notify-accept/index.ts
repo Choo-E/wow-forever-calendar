@@ -1,4 +1,5 @@
-// 공대장이 신청을 "수락"하면 그 길드원에게 디스코드 개인 메시지(DM)를 보낸다.
+// 공대장이 편성을 "확정"한 뒤, 자리에 앉은 길드원에게 확정 DM(디스코드 개인 메시지)을 보낸다.
+// (앉히기만으로는 보내지 않는다. 확정 전에는 거절한다.)
 //
 // 비밀값(Supabase → Edge Functions → Secrets 에만 둔다. 파일·대화·커밋에는 절대 적지 않는다)
 //   DISCORD_BOT_TOKEN  디스코드 봇 토큰
@@ -43,8 +44,9 @@ Deno.serve(async (req) => {
 
     const [{ data: p }, { data: r }] = await Promise.all([
       admin.from('profiles').select('discord_id, display_name').eq('id', s.profile_id).single(),
-      admin.from('raids').select('name, starts_at, note, leader_id').eq('id', s.raid_id).single(),
+      admin.from('raids').select('name, starts_at, note, leader_id, roster_confirmed_at').eq('id', s.raid_id).single(),
     ]);
+    if (!r?.roster_confirmed_at) return json({ error: '편성을 확정한 뒤에 보낼 수 있습니다.' }, 200);
     if (!p?.discord_id) return json({ error: '이 길드원의 디스코드 ID를 찾을 수 없습니다.' }, 200);
     let leader = '';
     if (r?.leader_id) {
@@ -54,7 +56,7 @@ Deno.serve(async (req) => {
 
     const when = new Intl.DateTimeFormat('ko-KR', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(r!.starts_at));
     const embed = {
-      title: '✅ 레이드 신청이 수락되었습니다',
+      title: '✅ 공격대 편성이 확정되었습니다',
       color: 0x2f9e44,
       description: `**${r!.name}**\n🕒 ${when} (한국 시간)\n👤 ${s.char_name} · ${s.class}${s.spec ? ` · ${s.spec}` : ''} · ${ROLE[s.role] ?? s.role}${leader ? `\n🎖️ 공대장 ${leader}` : ''}${r!.note ? `\n📌 ${r!.note}` : ''}\n\n레이드 시간에 **디스코드 음성 채널 참석**을 부탁드립니다. 못 오게 되면 사이트에서 신청을 취소하거나 공대장에게 바로 알려 주세요.`,
       footer: { text: '오늘도 평화로운 호드 생활' },

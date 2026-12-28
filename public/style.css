@@ -686,3 +686,59 @@ em.over { background: #2a2210; color: var(--gold-hi); }
   .board { grid-template-columns: 1fr; }
   .roster-table.manage th:nth-child(4), .roster-table.manage td:nth-child(4) { display: none; }
 }
+/* ───── 편성 화면 (월레 방식): 역할별 자리 카드 + 앉힐 사람 ───── */
+.rb { display: grid; gap: 14px; }
+.rb-head { display: flex; flex-wrap: wrap; gap: 6px 16px; padding: 10px 14px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; font-size: 14px; color: var(--ink-dim); }
+.rb-head b { color: var(--ink); }
+.rb-head .lack b, .rb-head .lack { color: #ffb4aa; }
+.rb-head .ok b, .rb-head .ok { color: #9fe3a6; }
+.rb-legend { display: flex; flex-wrap: wrap; gap: 6px; }
+.rb-roles { display: grid; gap: 14px; }
+.rb-role > h5 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0 0 8px; font-size: 16px; color: var(--ink); }
+.rb-role > h5 b { color: var(--gold); }
+.rb-role > h5 em { font-style: normal; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--panel-2); }
+.rb-role > h5 em.lack { background: #3a1511; color: #ffd0ca; }
+.rb-role > h5 em.ok { background: #16301d; color: #cdf5d1; }
+.rb-role > h5 em.over { background: #2a2210; color: var(--gold-hi); }
+.rb-adj { margin-left: auto; display: inline-flex; gap: 4px; }
+.rb-adj .btn { min-width: 32px; padding: 2px 8px; }
+.rb-ico { display: inline-grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--gold-dim); font-size: 18px; }
+.rb-ico.big { width: 38px; height: 38px; font-size: 20px; }
+.rb-tank .rb-ico { border-color: #4b8fd6; }
+.rb-healer .rb-ico { border-color: var(--green); }
+.rb-dps .rb-ico { border-color: var(--horde); }
+.rb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.rb-seat { display: flex; align-items: flex-start; gap: 10px; padding: 9px 10px; background: var(--panel); border: 1px solid var(--gold-dim); border-radius: 10px; }
+.rb-seat.ext { border-color: #6b8fd6; }
+.rb-seat.vacant { border: 1px dashed var(--line); background: transparent; color: var(--ink-dim); align-items: center; min-height: 56px; }
+.rb-main { display: grid; gap: 3px; min-width: 0; flex: 1; font-size: 13px; }
+.rb-main b { font-size: 15px; color: var(--ink); overflow-wrap: anywhere; }
+.rb-sub { color: var(--ink-dim); overflow-wrap: anywhere; }
+.rb-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.rb-act { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-start; justify-content: flex-end; }
+.rb-seat .rb-act { flex-direction: column; align-items: stretch; }
+.rb-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: var(--panel-2); border: 1px solid var(--line); color: var(--ink-dim); white-space: nowrap; }
+.rb-tag.mem { background: #16301d; border-color: var(--green); color: #cdf5d1; }
+.rb-tag.ext { background: #14223d; border-color: #6b8fd6; color: #cfe0ff; }
+.rb-tag.ok { background: #16301d; border-color: var(--green); color: #cdf5d1; }
+.rb-tag.warn { background: #3a2a0c; border-color: #e0a63a; color: #ffe2a4; }
+.rb-tag.bad { background: #3a1511; border-color: var(--horde); color: #ffd0ca; }
+.rb-tag.wait { background: #2a2210; border-color: var(--gold-dim); color: var(--gold-hi); }
+.rb-tag.mute { opacity: .85; }
+.rb-confirm { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; background: #1f1712; border: 1px solid var(--gold-dim); border-radius: 10px; }
+.rb-confirm.done { background: #12231a; border-color: var(--green); }
+.rb-confirm p { margin: 4px 0 0; font-size: 13px; }
+.rb-confirm-act { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.rb-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.rb-tab { padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel-2); color: var(--ink-dim); cursor: pointer; font: inherit; font-size: 14px; }
+.rb-tab.on { background: #16301d; border-color: var(--green); color: #cdf5d1; font-weight: 700; }
+.rb-panel { display: grid; gap: 8px; }
+.rb-cand { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 9px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
+.rb-cand.st-waitlist { border-color: var(--gold-dim); }
+.rb-cand.st-declined { opacity: .7; }
+.rb-cand .rb-act { align-items: center; }
+@media (max-width: 680px) {
+  .rb-grid { grid-template-columns: 1fr; }
+  .rb-cand .rb-act { width: 100%; justify-content: flex-start; }
+  .rb-confirm-act .btn { flex: 1; }
+}

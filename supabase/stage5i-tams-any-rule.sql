@@ -1,0 +1,89 @@
+-- 5단계 보충 8: 탐수는 템 룰과 별개 — 주사위팟에도 쓸 수 있다.
+--   · 제목 예) 하이잘 정상 20인 1월2일 주사위팟 4탐 마부 필요, 도핑 필요, 모집합니다.
+--   · stage5h 실행 뒤에 실행. 여러 번 실행해도 안전.
+
+create or replace function public.make_raid_title(p_dungeon text, p_size int, p_starts timestamptz, p_rule text, p_detail text, p_enchant boolean, p_doping boolean, p_tams text default null) returns text
+language sql stable set search_path = '' as $$
+  select p_dungeon || ' ' || p_size || '인 '
+      || to_char(p_starts at time zone 'Asia/Seoul', 'FMMM') || '월' || to_char(p_starts at time zone 'Asia/Seoul', 'FMDD') || '일 '
+      || case when p_rule in ('올분골팟', '골팟') then '올분 골팟' || coalesce(' (' || nullif(trim(p_detail), '') || ')', '')
+             when p_rule = '무득분골팟' then '무득분 골팟' || coalesce(' (' || nullif(trim(p_detail), '') || ')', '')
+             else '주사위팟' end
+      || coalesce(' ' || nullif(trim(p_tams), '') || '탐', '')
+      || ' ' || case when coalesce(p_enchant, false) then '마부 필요' else '마부 불필요' end
+      || ', ' || case when coalesce(p_doping, false) then '도핑 필요' else '도핑 불필요' end
+      || ', 모집합니다.';
+$$;
+
+create or replace function public.create_raid(p_type text, p_starts_at timestamptz, p_tank int, p_healer int, p_dps int, p_min_ilvl int, p_note text, p_repeat boolean,
+                                         p_loot_rule text default '주사위팟', p_loot_detail text default null, p_need_enchant boolean default false, p_need_doping boolean default false, p_tams text default null) returns uuid
+language plpgsql security definer set search_path = '' as $$
+declare
+  uid uuid := (select auth.uid());
+  info record;
+  rid uuid;
+  tid text;
+  wd smallint;
+  tm time;
+  rname text;
+  rtitle text;
+  lrule text := coalesce(nullif(trim(p_loot_rule), ''), '주사위팟');
+  ldetail text := nullif(trim(p_loot_detail), '');
+  ltams text := nullif(replace(trim(coalesce(p_tams, '')), ' ', ''), '');
+begin
+  if not public.is_raid_manager() then
+    raise exception '공대장·관리자·길마만 모집을 올릴 수 있습니다.';
+  end if;
+  if not exists (select 1 from public.characters c where c.owner = uid) then
+    raise exception '공대장도 캐릭터를 먼저 등록해야 합니다. 멤버 탭에서 캐릭터를 1개 이상 등록한 뒤 모집을 올려 주세요.';
+  end if;
+  select * into info from public.raid_type_info(p_type);
+  if not found then
+    raise exception '레이드 종류가 올바르지 않습니다.';
+  end if;
+  if p_starts_at is null or p_starts_at <= now() then
+    raise exception '시작 시각은 지금보다 뒤여야 합니다.';
+  end if;
+  if coalesce(p_tank, 0) < 0 or coalesce(p_healer, 0) < 0 or coalesce(p_dps, 0) < 0 or coalesce(p_min_ilvl, 0) < 0 then
+    raise exception '숫자가 올바르지 않습니다.';
+  end if;
+  if lrule = '골팟' then
+    lrule := '올분골팟';                               -- 예전 값은 올분 골팟으로 본다
+  end if;
+  if lrule not in ('주사위팟', '올분골팟', '무득분골팟') then
+    raise exception '템 룰은 주사위팟 / 올분 골팟 / 무득분 골팟 중에서 골라 주세요.';
+  end if;
+  if lrule = '주사위팟' then
+    ldetail := null;
+  elsif ldetail is not null and ldetail !~ '^[0-9][0-9/ .,~-]{0,19}$' then
+    raise exception '골팟 금액은 50/10 처럼 숫자와 / 로 적어 주세요.';
+  end if;
+  rname := info.dungeon || ' ' || info.size || '인';
+  rtitle := public.make_raid_title(info.dungeon, info.size, p_starts_at, lrule, ldetail, coalesce(p_need_enchant, false), coalesce(p_need_doping, false), ltams);
+  wd := extract(dow from (p_starts_at at time zone 'Asia/Seoul'))::smallint;
+  tm := (p_starts_at at time zone 'Asia/Seoul')::time;
+
+  if coalesce(p_repeat, false) then
+    select x.id into tid from public.raid_templates x
+     where x.raid_type = p_type and x.weekday = wd and x.start_time = tm and x.created_by = uid limit 1;
+    if tid is null then
+      tid := 'tpl-' || replace(gen_random_uuid()::text, '-', '');
+      insert into public.raid_templates (id, name, weekday, start_time, dungeon, size, tank_slots, healer_slots, dps_slots, leader_id, raid_type, auto_open, note, min_ilvl, created_by, open_weekday, open_time, loot_rule, loot_detail, need_enchant, need_doping, loot_tams)
+      values (tid, rname, wd, tm, info.dungeon, info.size, p_tank, p_healer, p_dps, uid, p_type, true, nullif(trim(p_note), ''), p_min_ilvl, uid, 1, '00:00', lrule, ldetail, coalesce(p_need_enchant, false), coalesce(p_need_doping, false), ltams);
+    else
+      update public.raid_templates
+         set name = rname, tank_slots = p_tank, healer_slots = p_healer, dps_slots = p_dps, note = nullif(trim(p_note), ''), min_ilvl = p_min_ilvl, auto_open = true, active = true,
+             loot_rule = lrule, loot_detail = ldetail, need_enchant = coalesce(p_need_enchant, false), need_doping = coalesce(p_need_doping, false), loot_tams = ltams
+       where id = tid;
+    end if;
+  end if;
+
+  if ltams is not null and ltams !~ '^[0-9]{1,2}\+?$' then
+    raise exception '탐수는 4 또는 4+ 처럼 숫자(뒤에 + 가능)로 적어 주세요.';
+  end if;
+  insert into public.raids (template_id, name, starts_at, signup_opens_at, dungeon, size, tank_slots, healer_slots, dps_slots, leader_id, raid_type, note, min_ilvl, created_by, loot_rule, loot_detail, need_enchant, need_doping, loot_tams)
+  values (tid, rtitle, p_starts_at, now(), info.dungeon, info.size, p_tank, p_healer, p_dps, uid, p_type, nullif(trim(p_note), ''), p_min_ilvl, uid, lrule, ldetail, coalesce(p_need_enchant, false), coalesce(p_need_doping, false), ltams)
+  on conflict (template_id, starts_at) do update set note = excluded.note
+  returning id into rid;
+  return rid;
+end $$;

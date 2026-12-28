@@ -210,14 +210,22 @@
     </article>`;
   }
 
-  function render() {
+  // 목록을 다시 그릴 때 화면이 움찔하지 않게 한다: 높이를 잡아 두고, 펼친 편성 칸이 다시 채워진 뒤 스크롤 위치를 되돌린다.
+  async function render() {
     if (dbMissing) return;
+    const y = window.scrollY;
+    box.style.minHeight = `${box.offsetHeight}px`;
     box.innerHTML = raids.length ? raids.map(card).join('') : '<div class="empty">모집 중인 공격대가 없습니다.</div>';
     box.querySelectorAll('details.apply[open] form').forEach(fillApplyForm);
+    const jobs = [];
     openRaids.forEach((id) => {
       const d = box.querySelector(`details[data-raid="${CSS.escape(id)}"].raid-list`);
-      if (d) loadSignups(id, d);
+      if (d) jobs.push(loadSignups(id, d));
     });
+    window.scrollTo(0, y);
+    try { await Promise.all(jobs); } catch (_) { /* 개별 오류는 칸 안에 표시된다 */ }
+    box.style.minHeight = '';
+    window.scrollTo(0, y);
   }
 
   // ───── 명단 · 편성 ─────

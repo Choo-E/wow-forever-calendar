@@ -298,6 +298,7 @@ async function loadRaidEvents() {
     const { data: rows, error } = await sb.rpc('get_raids');
     if (error) throw error;
     const hm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    const prev = JSON.stringify(dbRaidEvents);
     dbRaidEvents = (rows || []).map((r) => ({
       id: `raid-${r.id}`,
       title: `⚔️ ${r.name}`,
@@ -306,7 +307,7 @@ async function loadRaidEvents() {
       calTitle: `⚔️ ${hm.format(new Date(r.starts_at))} ${r.dungeon} ${r.size}인`,
       raid: true,
     }));
-    renderAll();
+    if (JSON.stringify(dbRaidEvents) !== prev) renderAll(); // 바뀐 게 없으면 화면을 다시 그리지 않는다
   } catch (e) {
     /* 길드 일정은 정적 파일만으로도 동작한다 */
   }

@@ -265,6 +265,8 @@
   // 와우 직업 고유 색을 "글자 바탕색"으로 쓴다 (사제는 흰색, 주술사는 파랑이라 글자만 흰색)
   const CLS_COLOR = { 전사: '#C69B6D', 성기사: '#F48CBA', 사냥꾼: '#AAD372', 도적: '#FFF468', 사제: '#FFFFFF', 주술사: '#0070DD', 마법사: '#3FC7EB', 흑마법사: '#8788EE', 드루이드: '#FF7C0A' };
   const clsStyle = (c) => (CLS_COLOR[c] ? `background:${CLS_COLOR[c]};color:${c === '주술사' ? '#fff' : '#14110a'}` : '');
+  // 블리자드 전투정보실(와우 포에버·한국) 캐릭터 주소. 이름의 공백은 -로 바뀐다.
+  const armoryLink = (name) => `<a class="btn small armory" href="https://worldofwarcraft.blizzard.com/ko-kr/forever/kr/armory/character/${encodeURIComponent(String(name).trim().replace(/\s+/g, '-'))}" target="_blank" rel="noopener noreferrer" draggable="false" title="블리자드 전투정보실에서 보기">전투정보실 ↗</a>`;
   const nameChip = (name, cls) => `<b class="cn" style="${clsStyle(cls)}">${esc(name)}</b>`;
 
   function dmBadge(s, locked) {
@@ -288,7 +290,7 @@
         <span class="rb-sub">${esc(s.class)} · ${specTxt(s)}${kindTxt(s)}${s.ilvl ? ` · 템 ${esc(s.ilvl)}` : ''}</span>
         <span class="rb-tags">${s.external ? '<span class="rb-tag">외부</span>' : ''}${dmBadge(s, locked)}${s.swap_ok ? '<span class="rb-tag mute">스왑 가능</span>' : ''}</span>
       </div>
-      <div class="rb-act">${dm}${out}</div>
+      <div class="rb-act">${armoryLink(s.character_name)}${dm}${out}</div>
     </div>`;
   }
 
@@ -379,7 +381,7 @@
         <span class="rb-sub">${esc(s.class)} · ${specTxt(s)}${kindTxt(s)}${s.ilvl ? ` · 템 ${esc(s.ilvl)}` : ''}${s.who ? ` · ${esc(s.who)}` : ''}</span>
         ${s.memo ? `<span class="rb-sub">💬 ${esc(s.memo)}</span>` : ''}
       </div>
-      <div class="rb-act">${roleSel(s)}
+      <div class="rb-act">${armoryLink(s.character_name)}${roleSel(s)}
         ${s.status === 'declined' ? sbtn(s, 'signed', '다시 신청으로') : `${sbtn(s, 'confirmed', '앉히기', 'primary')}${s.status === 'signed' ? sbtn(s, 'waitlist', '예비로') : ''}${sbtn(s, 'declined', '반려', 'danger')}`}
       </div>
     </div>`;
@@ -390,7 +392,7 @@
         <span class="rb-sub">${ICON[c.role] || ''} ${esc(c.class)} · ${esc(c.spec || '특성 미정')}${c.role === 'dps' && c.kind ? `·${KIND[c.kind]}` : ''}${c.ilvl ? ` · 템 ${esc(c.ilvl)}` : ''}</span>
         <span class="rb-sub">🤝 ${esc(c.times)}번 함께 · 마지막 ${esc(fmtDate(c.last_at))}${c.who ? ` · ${esc(c.who)}` : ''}</span>
       </div>
-      <div class="rb-act"><button class="btn small primary" type="button" data-act="seatcomp" data-name="${esc(c.char_name)}" data-raid="${rid}">앉히기</button></div>
+      <div class="rb-act">${armoryLink(c.char_name)}<button class="btn small primary" type="button" data-act="seatcomp" data-name="${esc(c.char_name)}" data-raid="${rid}">앉히기</button></div>
     </div>`;
     const tab = candTab[r.id] || 'apply';
     const tabBtn = (k, label) => `<button class="rb-tab${tab === k ? ' on' : ''}" type="button" data-act="ctab" data-tab="${k}" data-raid="${rid}">${label}</button>`;

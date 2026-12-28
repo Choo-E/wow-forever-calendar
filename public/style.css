@@ -782,3 +782,6 @@ input[type="date"]::-webkit-calendar-picker-indicator, input[type="time"]::-webk
 .class-sum th.rh-원딜 { color: #c9a8f0; }
 .class-sum td .zero { color: var(--ink-dim); opacity: .6; }
 .class-sum td b { color: var(--ink); }
+/* 전투정보실 링크 버튼 */
+a.btn.armory { text-decoration: none; display: inline-flex; align-items: center; color: var(--ink); border-color: var(--line); background: var(--panel-2); white-space: nowrap; }
+a.btn.armory:hover { border-color: var(--gold); color: var(--gold-hi); }

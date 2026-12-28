@@ -675,7 +675,8 @@ em.over { background: #2a2210; color: var(--gold-hi); }
 .roster-table.manage .row-act { display: flex; flex-wrap: wrap; gap: 6px; }
 .roster-table.manage tr.st-declined td { opacity: .6; }
 .type-pick { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
-.type-opt input { position: absolute; opacity: 0; pointer-events: none; }
+.type-opt { position: relative; }
+.type-opt input { position: absolute; left: 0; top: 0; width: 1px; height: 1px; min-width: 0; margin: 0; padding: 0; opacity: 0; pointer-events: none; }
 .type-opt span { display: inline-block; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg-2); cursor: pointer; font-size: 14px; }
 .type-opt input:checked + span { border-color: var(--gold); color: var(--gold-hi); background: #2a2210; font-weight: 700; }
 .type-opt input:focus-visible + span { outline: 2px solid var(--gold-hi); outline-offset: 2px; }

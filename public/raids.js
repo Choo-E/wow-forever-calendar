@@ -11,7 +11,8 @@
   const ROLES = G.ROLES;
   const ICON = G.ROLE_ICON;
   const KIND = G.KIND;
-  const STATUS = { signed: '수락 대기', waitlist: '대기', confirmed: '수락됨', declined: '반려', cancelled: '취소' };
+  const STATUS = { signed: '공대장 검토 중', waitlist: '대기', confirmed: '✅ 편성 확정', declined: '이번엔 선정되지 않았어요', cancelled: '취소' };
+  const STATUS_LIST = { signed: '신청됨', waitlist: '대기', confirmed: '신청됨', declined: '선정 안 됨', cancelled: '취소' }; // 길드원 명단: 편성은 공대장만 본다
   const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
   const TYPES = { 10: '지하 심굴 10인', 20: '하이잘 정상 20인', 40: '오닉시아의 둥지 40인' };
   const toast = (t, ok = true) => (window.hlToast ? window.hlToast(t, ok) : undefined);
@@ -173,6 +174,12 @@
 
   function chips(r) {
     const cls = (n, max) => (max != null && n >= max ? ' full' : '');
+    if (!r.can_manage) {
+      // 일반 길드원: 모집 인원과 신청 인원만 (누가 앉았는지는 공대장만 본다)
+      return `<div class="slots">
+      <span class="slot">🛡️ 탱 </span><span class="slot">💚 힐 </span><span class="slot">⚔️ 딜 </span>
+      <span class="slot wait">✍️ 신청 명</span></div>`;
+    }
     return `<div class="slots">
       <span class="slot${cls(r.tank_count, r.tank_slots)}">🛡️ 탱 ${slotText(r.tank_count, r.tank_slots)}</span>
       <span class="slot${cls(r.healer_count, r.healer_slots)}">💚 힐 ${slotText(r.healer_count, r.healer_slots)}</span>
@@ -252,7 +259,7 @@
     if (!act.length) return '<div class="empty">아직 신청한 사람이 없습니다.</div>';
     const row = (s) => `<tr${s.is_me ? ' class="me-row"' : ''}>
       <td><b>${esc(s.character_name)}</b>${s.is_me ? ' <small>(나)</small>' : ''}</td><td>${esc(s.class)} · ${specTxt(s)}</td>
-      <td>${ICON[s.role] || ''} ${esc(ROLES[s.role] || s.role)}${kindTxt(s)}</td><td><span class="st-badge st-${esc(s.status)}">${esc(STATUS[s.status] || s.status)}</span></td></tr>`;
+      <td>${ICON[s.role] || ''} ${esc(ROLES[s.role] || s.role)}${kindTxt(s)}</td><td><span class="st-badge st-${esc(s.status)}">${esc(s.is_me ? STATUS[s.status] || s.status : STATUS_LIST[s.status] || s.status)}</span></td></tr>`;
     return `<div class="table-wrap"><table class="roster-table"><thead><tr><th>캐릭터</th><th>직업·특성</th><th>역할</th><th>상태</th></tr></thead><tbody>${act.map(row).join('')}</tbody></table></div>`;
   }
 

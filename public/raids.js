@@ -852,6 +852,17 @@
         <label>⚔️ 딜<input name="dps" type="number" min="0" required></label>
         <label class="grow">안내 문구<input name="note" type="text" maxlength="120" placeholder="예: 디스코드 참석 필수, DBM 설치"></label>
       </div>
+      <div class="form-row loot-row">
+        <div class="loot-pick"><span class="lbl">템 룰</span>
+          <label class="type-opt"><input type="radio" name="lootrule" value="주사위팟" checked><span>🎲 주사위팟</span></label>
+          <label class="type-opt"><input type="radio" name="lootrule" value="골팟"><span>💰 골팟</span></label></div>
+        <label class="loot-detail" style="display:none">골팟 금액 <small>(예: 50/10)</small><input name="lootdetail" type="text" maxlength="20" placeholder="50/10" inputmode="numeric"></label>
+      </div>
+      <div class="form-row">
+        <label class="chk"><input name="enchant" type="checkbox"> 🧪 마부(마법부여) 필요</label>
+        <label class="chk"><input name="doping" type="checkbox"> ⚗️ 도핑 필요</label>
+      </div>
+      <div class="form-row"><label class="grow">모집 제목 <small>(자동으로 만들어져요)</small><input name="raidtitle" type="text" readonly class="title-preview"></label></div>
       <div class="form-row">
         <label class="chk"><input name="repeat" type="checkbox"> 매주 자동 반복 (월요일 0시에 그 주 모집이 자동으로 열림)</label>
         <button class="btn" type="submit">📣 모집 올리기</button>
@@ -873,6 +884,11 @@
     f.note.value = data.note || '';
     f.time.value = data.time || '20:00';
     f.repeat.checked = Boolean(data.auto_open);
+    const lr = f.querySelector(`input[name="lootrule"][value="${data.loot_rule === '골팟' ? '골팟' : '주사위팟'}"]`);
+    if (lr) lr.checked = true;
+    f.lootdetail.value = data.loot_detail || '';
+    f.enchant.checked = Boolean(data.need_enchant);
+    f.doping.checked = Boolean(data.need_doping);
     if (data.weekday != null) {
       // 그 요일의 가장 가까운 날짜
       const now = new Date(Date.now() + 9 * 3600 * 1000); // 한국 시각 기준 날짜 계산
@@ -881,7 +897,31 @@
       f.date.value = d.toISOString().slice(0, 10);
     }
     $('recruitHint').textContent = data.template_id ? '지난번에 올린 값을 불러왔습니다. 바꿔도 됩니다.' : '';
+    updateTitle(f);
   }
+
+  // 모집 제목 미리보기. 서버(make_raid_title)가 만드는 제목과 같은 모양이다.
+  // 예) 하이잘 정상 20인 1월2일 올분 골팟 (50/10) 마부 필요, 도핑 필요, 모집합니다.
+  function buildTitle(f) {
+    const base = TYPES[f.type.value] || '';
+    const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(f.date.value || '');
+    const day = m ? `${Number(m[1])}월${Number(m[2])}일` : '날짜 미정';
+    const gold = f.querySelector('input[name="lootrule"]:checked').value === '골팟';
+    const detail = f.lootdetail.value.trim();
+    const rule = gold ? `올분 골팟${detail ? ` (${detail})` : ''}` : '주사위팟';
+    return `${base} ${day} ${rule} ${f.enchant.checked ? '마부 필요' : '마부 불필요'}, ${f.doping.checked ? '도핑 필요' : '도핑 불필요'}, 모집합니다.`;
+  }
+  function updateTitle(f) {
+    if (!f || !f.raidtitle) return;
+    const gold = f.querySelector('input[name="lootrule"]:checked').value === '골팟';
+    const box = f.querySelector('.loot-detail');
+    if (box) box.style.display = gold ? '' : 'none';
+    f.raidtitle.value = buildTitle(f);
+  }
+  $('raidAdmin').addEventListener('input', (e) => {
+    const f = e.target.closest && e.target.closest('form.recruit-form');
+    if (f) updateTitle(f);
+  });
 
   $('raidAdmin').addEventListener('change', async (e) => {
     const t = e.target;
@@ -921,6 +961,8 @@
     const { error } = await sb.rpc('create_raid', {
       p_type: f.type.value, p_starts_at: startsAt.toISOString(), p_tank: num(f.tank.value), p_healer: num(f.healer.value), p_dps: num(f.dps.value),
       p_min_ilvl: num(f.minilvl.value), p_note: f.note.value, p_repeat: f.repeat.checked,
+      p_loot_rule: f.querySelector('input[name="lootrule"]:checked').value, p_loot_detail: f.lootdetail.value.trim() || null,
+      p_need_enchant: f.enchant.checked, p_need_doping: f.doping.checked,
     });
     btn.disabled = false;
     if (error) return toast(errText(error), false);

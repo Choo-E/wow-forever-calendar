@@ -798,3 +798,9 @@ a.btn.armory:hover { border-color: var(--gold); color: var(--gold-hi); }
 .verify.ok{color:#8fe3a0}
 .verify.bad{color:#ff9a8a}
 .verify.warn{color:#f3d9a4}
+
+/* 모집 양식: 템 룰·마부·도핑·제목 */
+.loot-row{align-items:flex-end;gap:14px}
+.loot-pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.loot-pick .lbl{font-size:.85rem;color:#c9b98a;margin-right:4px}
+.title-preview{width:100%;font-weight:700;color:#ffd77a;background:rgba(255,215,122,.06);cursor:default}

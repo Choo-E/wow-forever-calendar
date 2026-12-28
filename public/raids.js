@@ -282,7 +282,7 @@
     const dm = locked && !s.external && s.dm_status !== 'sent'
       ? `<button class="btn small primary" type="button" data-act="dm" data-id="${esc(s.signup_id)}" data-raid="${rid}">${s.dm_status === 'failed' ? 'DM 다시' : 'DM 보내기'}</button>`
       : '';
-    return `<div class="rb-seat">
+    return `<div class="rb-seat" draggable="true" data-drag="seat" data-id="${esc(s.signup_id)}" data-raid="${rid}" data-ext="${s.external ? 1 : 0}">
       <div class="rb-main">
         ${nameChip(s.character_name, s.class)}
         <span class="rb-sub">${esc(s.class)} · ${specTxt(s)}${kindTxt(s)}${s.ilvl ? ` · 템 ${esc(s.ilvl)}` : ''}</span>
@@ -327,7 +327,7 @@
         const state = max == null ? '' : diff < 0 ? `<em class="lack">부족 ${-diff}명</em>` : diff === 0 ? '<em class="ok">충족</em>' : `<em class="over">초과 +${diff}</em>`;
         const empties = max == null ? 0 : Math.max(max - mine.length, 0);
         const adj = `<span class="rb-adj"><button class="btn small" type="button" aria-label="${ROLES[role]} 자리 줄이기" data-act="slot" data-role="${role}" data-d="-1" data-raid="${rid}">−</button><button class="btn small" type="button" aria-label="${ROLES[role]} 자리 늘리기" data-act="slot" data-role="${role}" data-d="1" data-raid="${rid}">＋</button></span>`;
-        return `<section class="rb-role rb-${role}">
+        return `<section class="rb-role rb-${role}" data-drop="role" data-role="${role}" data-raid="${rid}">
           <h5><span class="rb-ico big">${ICON[role]}</span> ${ROLES[role]} <b>${slotText(mine.length, max)}</b> ${state}${adj}</h5>
           <div class="rb-grid">
             ${mine.map((s) => seatCard(s, r, locked)).join('')}
@@ -373,7 +373,7 @@
     const sbtn = (s, st, label, cls = '') => `<button class="btn small ${cls}" type="button" data-act="setst" data-id="${esc(s.signup_id)}" data-st="${st}" data-raid="${rid}">${label}</button>`;
     const order = { signed: 1, waitlist: 2, declined: 3 };
     const apps2 = [...pend].sort((a, b) => (order[a.status] || 9) - (order[b.status] || 9));
-    const appItem = (s) => `<div class="rb-cand st-${esc(s.status)}">
+    const appItem = (s) => `<div class="rb-cand st-${esc(s.status)}" draggable="true" data-drag="signup" data-id="${esc(s.signup_id)}" data-raid="${rid}">
       <div class="rb-main">
         ${nameChip(s.character_name, s.class)} ${s.status === 'waitlist' ? '<span class="rb-tag">예비</span>' : s.status === 'declined' ? '<span class="rb-tag">반려</span>' : ''}
         <span class="rb-sub">${esc(s.class)} · ${specTxt(s)}${kindTxt(s)}${s.ilvl ? ` · 템 ${esc(s.ilvl)}` : ''}${s.who ? ` · ${esc(s.who)}` : ''}</span>
@@ -384,7 +384,7 @@
       </div>
     </div>`;
     const comps = (info && info.companions) || [];
-    const compItem = (c) => `<div class="rb-cand">
+    const compItem = (c) => `<div class="rb-cand" draggable="true" data-drag="comp" data-name="${esc(c.char_name)}" data-raid="${rid}">
       <div class="rb-main">
         ${nameChip(c.char_name, c.class)} ${c.external ? '<span class="rb-tag">외부</span>' : ''}
         <span class="rb-sub">${ICON[c.role] || ''} ${esc(c.class)} · ${esc(c.spec || '특성 미정')}${c.role === 'dps' && c.kind ? `·${KIND[c.kind]}` : ''}${c.ilvl ? ` · 템 ${esc(c.ilvl)}` : ''}</span>
@@ -406,7 +406,7 @@
           : apps2.length
             ? apps2.map(appItem).join('')
             : '<div class="empty">신청자가 없어요. 모집글을 올리거나 "함께했던 사람"에서 앉혀 보세요.</div>';
-    const cands = `<section class="rb-cands"><h4 class="sub-title">앉힐 사람</h4>
+    const cands = `<section class="rb-cands" data-drop="out" data-raid="${rid}"><h4 class="sub-title">앉힐 사람</h4><p class="hint">👆 카드를 끌어서 위쪽 탱커·힐러·딜러 칸에 놓으면 앉아요. 앉은 사람을 이 칸으로 끌어오면 자리에서 빠져요.</p>
       <div class="rb-tabs">${tabBtn('apply', `신청자 ${pend.filter((s) => s.status !== 'declined').length}`)}${tabBtn('comp', `함께했던 사람${info ? ` ${comps.length}` : ''}`)}${tabBtn('ext', '외부 인원 추가')}</div>
       <div class="rb-panel">${panel}</div></section>`;
 
@@ -521,6 +521,77 @@
     after('역할을 바꿨습니다.', sel.dataset.raid);
   }
 
+  // ── 끌어서 앉히기 (컴퓨터 화면용. 폰에서는 버튼을 쓴다) ──
+  let drag = null;
+  box.addEventListener('dragstart', (e) => {
+    const d = e.target.closest && e.target.closest('[data-drag]');
+    if (!d) return;
+    drag = { ...d.dataset };
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', d.dataset.id || d.dataset.name || '');
+    d.classList.add('dragging');
+    box.classList.add('is-dragging');
+  });
+  box.addEventListener('dragend', () => {
+    drag = null;
+    box.classList.remove('is-dragging');
+    box.querySelectorAll('.dragging, .drop-hot').forEach((x) => x.classList.remove('dragging', 'drop-hot'));
+  });
+  const dropZone = (e) => {
+    const z = drag && e.target.closest && e.target.closest('[data-drop]');
+    if (!z || z.dataset.raid !== drag.raid) return null;
+    if (z.dataset.drop === 'out' && drag.drag !== 'seat') return null; // 빼기는 앉은 사람만
+    return z;
+  };
+  box.addEventListener('dragover', (e) => {
+    const z = dropZone(e);
+    if (!z) return;
+    e.preventDefault();
+    box.querySelectorAll('.drop-hot').forEach((x) => x !== z && x.classList.remove('drop-hot'));
+    z.classList.add('drop-hot');
+  });
+  box.addEventListener('drop', async (e) => {
+    const z = dropZone(e);
+    if (!z) return;
+    e.preventDefault();
+    const d = drag;
+    box.querySelectorAll('.drop-hot').forEach((x) => x.classList.remove('drop-hot'));
+    const raidId = d.raid;
+    const rows = signupCache[raidId] || [];
+    const setRole = async (s, role) => {
+      if (s.role === role) return null;
+      const { error } = await sb.rpc('edit_signup', { p_signup: s.signup_id, p_spec: s.spec, p_role: role, p_ilvl: s.ilvl, p_swap_ok: s.swap_ok, p_swap_spec: s.swap_spec });
+      return error;
+    };
+    let err = null;
+    let msg = '자리에 앉혔어요. (DM은 편성 확정 뒤에 보내요)';
+    if (z.dataset.drop === 'out') {
+      const s = rows.find((x) => x.signup_id === d.id);
+      if (!s) return;
+      const res = d.ext === '1' ? await sb.rpc('remove_external', { p_signup: s.signup_id }) : await sb.rpc('set_signup_status', { p_signup: s.signup_id, p_status: 'signed' });
+      err = res.error;
+      msg = '자리에서 뺐어요.';
+    } else if (d.drag === 'comp') {
+      const c = ((infoCache[raidId] || {}).companions || []).find((x) => x.char_name === d.name);
+      const res = await sb.rpc('seat_companion', { p_raid: raidId, p_name: d.name });
+      err = res.error;
+      if (!err && c && c.role !== z.dataset.role) {
+        err = await setRole({ signup_id: res.data, spec: c.spec, role: c.role, ilvl: c.ilvl, swap_ok: c.swap_ok, swap_spec: c.swap_spec }, z.dataset.role);
+      }
+    } else {
+      const s = rows.find((x) => x.signup_id === d.id);
+      if (!s) return;
+      err = await setRole(s, z.dataset.role);
+      if (!err && s.status !== 'confirmed') {
+        const res = await sb.rpc('set_signup_status', { p_signup: s.signup_id, p_status: 'confirmed' });
+        err = res.error;
+      } else if (!err) {
+        msg = '역할 자리를 옮겼어요.';
+      }
+    }
+    if (err) return toast(errText(err), false);
+    return after(msg, raidId);
+  });
   box.addEventListener('submit', async (e) => {
     e.preventDefault();
     const f = e.target;

@@ -768,3 +768,8 @@ input[type="date"]::-webkit-calendar-picker-indicator, input[type="time"]::-webk
 .class-sum td.cls-names { text-align: left; }
 .class-sum td.cls-names .cn { margin: 1px 3px 1px 0; font-size: 12.5px; }
 .class-sum tfoot td { font-weight: 800; border-top: 2px solid var(--line); }
+/* 끌어서 앉히기 */
+[data-drag] { cursor: grab; }
+[data-drag].dragging { opacity: .45; }
+.is-dragging .rb-role[data-drop], .is-dragging .rb-cands[data-drop] { outline: 1px dashed var(--gold-dim); outline-offset: 4px; border-radius: 10px; }
+.rb-role.drop-hot, .rb-cands.drop-hot { outline: 2px solid var(--gold); outline-offset: 4px; background: rgba(232, 192, 90, .07); border-radius: 10px; }

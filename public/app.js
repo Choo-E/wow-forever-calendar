@@ -290,7 +290,7 @@ let dbRaidEvents = [];
 const guildEvents = () => [...(data.guild?.events || []), ...dbRaidEvents];
 async function loadRaidEvents() {
   const sb = window.sb;
-  if (!sb || !window.hlAuthState || !window.hlAuthState.user) {
+  if (!sb || !window.hlAuthState || !window.hlAuthState.userId) {
     if (dbRaidEvents.length) { dbRaidEvents = []; renderAll(); }
     return;
   }

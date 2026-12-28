@@ -127,7 +127,6 @@ begin
                             'min_ilvl', null, 'note', null, 'auto_open', false, 'template_id', null, 'dungeon', info.dungeon, 'size', info.size,
                             'loot_rule', '주사위팟', 'loot_detail', null, 'need_enchant', false, 'need_doping', false);
 end $$;
-end $$;
 
 create or replace function public.open_week_raids() returns int
 language plpgsql security definer set search_path = '' as $$

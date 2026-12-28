@@ -104,7 +104,10 @@ begin
   end if;
   select * into t from public.raid_templates x where x.raid_type = p_type and (x.created_by = uid or x.leader_id = uid) order by x.created_at desc limit 1;
   if found then
-    -- 템 룰·마부·도핑은 \, 'time', to_char(t.start_time, 'HH24:MI'), 'tank', t.tank_slots, 'healer', t.healer_slots, 'dps', t.dps_slots,
+    -- 템 룰·마부·도핑은 가장 최근에 올린 같은 종류 모집의 값을 우선한다 (지난주 값이 다음 모집의 기본값)
+    select to_jsonb(x) into lj from public.raids x
+     where x.raid_type = p_type and (x.created_by = uid or x.leader_id = uid) and x.loot_rule is not null order by x.starts_at desc limit 1;
+    return jsonb_build_object('weekday', t.weekday, 'time', to_char(t.start_time, 'HH24:MI'), 'tank', t.tank_slots, 'healer', t.healer_slots, 'dps', t.dps_slots,
                               'min_ilvl', t.min_ilvl, 'note', t.note, 'auto_open', t.auto_open, 'template_id', t.id, 'dungeon', info.dungeon, 'size', info.size,
                               'loot_rule', coalesce(lj->>'loot_rule', t.loot_rule, '주사위팟'),
                               'loot_detail', case when lj is not null then lj->>'loot_detail' else t.loot_detail end,

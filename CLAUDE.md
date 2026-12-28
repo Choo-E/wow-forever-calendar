@@ -86,7 +86,8 @@ WoW: Forever 관련 일정·패치·이벤트를 모아 보여주는 웹앱. 사
 - 편성 화면(`public/raids.js`)의 "비어 있는 자리": 역할별 부족 인원 + 가능한 직업 + 스왑으로 메울 수 있는 사람 + 근딜/원딜 수, 직업별 현황표(엑셀 '요약' 시트 대응)
 - `public/gamedata.js`: 직업 목록·특성 표 로더·전투정보실 조회(`armory-lookup`) 공용
 - Edge Function(`supabase/functions/`): `notify-accept`(수락 DM, 비밀값 `DISCORD_BOT_TOKEN`), `armory-lookup`(블리자드 API, `BLIZZARD_CLIENT_ID/SECRET`). 배포·비밀값 설정은 `docs/stage5-setup.md`. **비밀값은 Supabase Secrets에만 둔다**
-- 미시험: 실제 DB에서 SQL 실행, DM 전송, 전투정보실 응답 모양(특성 추정), 월요일 0시 자동 열기, 폰 화면
+- 2026-12-28 `stage5-recruit.sql` 을 Supabase(운영)에 실행 완료. 되돌림 방식의 함수 시험(모집 생성·반복 저장·신청·수락·외부 인원·편성 집계·주간 열기)과 pg_cron 예약(`open-week-raids`, `0 15 * * 0`) 확인
+- 미시험: 실제 사이트 화면에서 신청→수락(로그인 상태), 다른 사람 계정 입장, DM 전송(서버 함수 배포 전), 전투정보실 응답 모양(특성 추정), 월요일 0시 실제 자동 열기, 폰 화면
 
 ## 공지·회의록·출석 (4단계)
 - `supabase/stage4-records.sql`: `meetings`(회의록), `meeting_revisions`(확정 후 수정 이력, 트리거가 자동 기록), `raid_results`, `raid_attendance` 표와 함수(`get_past_raids`, `get_raid_attendance`, `record_attendance`, `save_raid_result`, `get_attendance_stats`). 바꿨으면 Supabase SQL Editor에서 다시 실행(여러 번 실행해도 안전)

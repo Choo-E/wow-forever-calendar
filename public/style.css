@@ -495,7 +495,7 @@ a.live-card:hover { border-color: var(--gold-hi); }
 .raid-head .event-date .d { color: #ffb3a8; font-size: 36px; }
 .raid-main { flex: 1; min-width: 0; }
 .raid-main h3 { margin: 0 0 2px; font-family: var(--serif); font-size: 20px; }
-.raid-main h3 small { font: 500 14px var(--sans); color: var(--gold-hi); margin-left: 6px; }
+.raid-main h3 small { font: 700 20px var(--serif); color: var(--gold-hi); margin-left: 8px; padding: 1px 10px; border-radius: 8px; background: rgba(240, 200, 100, .16); white-space: nowrap; }
 .raid-meta { margin: 0 0 8px; color: var(--ink-dim); font-size: 14px; }
 .manager-tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--horde); color: #fff; font: 700 11px var(--sans); vertical-align: middle; }
 .slots { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -804,3 +804,4 @@ a.btn.armory:hover { border-color: var(--gold); color: var(--gold-hi); }
 .loot-pick{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .loot-pick .lbl{font-size:.85rem;color:#c9b98a;margin-right:4px}
 .title-preview{width:100%;font-weight:700;color:#ffd77a;background:rgba(255,215,122,.06);cursor:default}
+@media (max-width: 680px) { .raid-main h3 small { font-size: 18px; } }

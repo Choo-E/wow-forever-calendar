@@ -859,6 +859,7 @@
           <label class="type-opt"><input type="radio" name="lootrule" value="올분골팟"><span>💰 올분 골팟</span></label>
           <label class="type-opt"><input type="radio" name="lootrule" value="무득분골팟"><span>💰 무득분 골팟</span></label></div>
         <label class="loot-detail" style="display:none">골팟 금액 <small>(예: 50/10)</small><input name="lootdetail" type="text" maxlength="20" placeholder="50/10" inputmode="numeric"></label>
+        <label class="loot-detail" style="display:none">탐수 <small>(예: 4 또는 4+)</small><input name="lootcount" type="text" maxlength="3" placeholder="4" inputmode="text" style="width:5em"></label>
       </div>
       <div class="form-row">
         <label class="chk"><input name="enchant" type="checkbox"> 🧪 마부(마법부여) 필요</label>
@@ -889,6 +890,7 @@
     const lr = f.querySelector(`input[name="lootrule"][value="${LOOT_RULES.includes(data.loot_rule) ? data.loot_rule : data.loot_rule === '골팟' ? '올분골팟' : '주사위팟'}"]`);
     if (lr) lr.checked = true;
     f.lootdetail.value = data.loot_detail || '';
+    f.lootcount.value = data.tams || '';
     f.enchant.checked = Boolean(data.need_enchant);
     f.doping.checked = Boolean(data.need_doping);
     if (data.weekday != null) {
@@ -910,14 +912,14 @@
     const day = m ? `${Number(m[1])}월${Number(m[2])}일` : '날짜 미정';
     const lr = f.querySelector('input[name="lootrule"]:checked').value;
     const detail = f.lootdetail.value.trim();
-    const rule = lr === '주사위팟' ? '주사위팟' : `${lr === '무득분골팟' ? '무득분' : '올분'} 골팟${detail ? ` (${detail})` : ''}`;
+    const tams = f.lootcount.value.replace(/\s/g, '');
+    const rule = lr === '주사위팟' ? '주사위팟' : `${lr === '무득분골팟' ? '무득분' : '올분'} 골팟${detail ? ` (${detail})` : ''}${tams ? ` ${tams}탐` : ''}`;
     return `${base} ${day} ${rule} ${f.enchant.checked ? '마부 필요' : '마부 불필요'}, ${f.doping.checked ? '도핑 필요' : '도핑 불필요'}, 모집합니다.`;
   }
   function updateTitle(f) {
     if (!f || !f.raidtitle) return;
     const gold = f.querySelector('input[name="lootrule"]:checked').value !== '주사위팟';
-    const box = f.querySelector('.loot-detail');
-    if (box) box.style.display = gold ? '' : 'none';
+    f.querySelectorAll('.loot-detail').forEach((box) => { box.style.display = gold ? '' : 'none'; });
     f.raidtitle.value = buildTitle(f);
   }
   $('raidAdmin').addEventListener('input', (e) => {
@@ -965,6 +967,7 @@
       p_min_ilvl: num(f.minilvl.value), p_note: f.note.value, p_repeat: f.repeat.checked,
       p_loot_rule: f.querySelector('input[name="lootrule"]:checked').value, p_loot_detail: f.lootdetail.value.trim() || null,
       p_need_enchant: f.enchant.checked, p_need_doping: f.doping.checked,
+      p_tams: f.lootcount.value.replace(/\s/g, '') || null,
     });
     btn.disabled = false;
     if (error) return toast(errText(error), false);

@@ -748,3 +748,23 @@ em.over { background: #2a2210; color: var(--gold-hi); }
 input[type="date"], input[type="time"], input[type="datetime-local"] { color-scheme: dark; cursor: pointer; border: 1px solid var(--gold-dim); background: var(--panel-2); color: var(--ink); border-radius: 8px; padding: 8px 10px; font: inherit; min-height: 40px; }
 input[type="date"]:hover, input[type="time"]:hover, input[type="datetime-local"]:hover { border-color: var(--gold); }
 input[type="date"]::-webkit-calendar-picker-indicator, input[type="time"]::-webkit-calendar-picker-indicator, input[type="datetime-local"]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 1; padding: 4px 6px; border-radius: 6px; background-color: var(--gold-dim); filter: invert(1); }
+/* ───── 편성 화면 차분하게: 테두리·배지 색을 줄이고, 캐릭터 이름만 직업색 바탕 ───── */
+.rb-seat, .rb-seat.ext { border: 1px solid var(--line); background: var(--panel); }
+.rb-seat.vacant { border: 1px dashed var(--line); background: transparent; }
+.rb-role > h5 .rb-ico.big { border-color: var(--line); background: transparent; width: 30px; height: 30px; font-size: 17px; }
+.rb-tag, .rb-tag.mem, .rb-tag.ext, .rb-tag.wait { background: transparent; border: 1px solid var(--line); color: var(--ink-dim); font-weight: 500; }
+.rb-tag.ok { background: transparent; border-color: var(--line); color: #9fd6a4; }
+.rb-tag.warn { background: transparent; border-color: #8a6a2a; color: #e8c05a; }
+.rb-tag.bad { background: transparent; border-color: #8a3a32; color: #ff9d92; }
+.rb-role > h5 em, .rb-role > h5 em.ok, .rb-role > h5 em.over { background: transparent; color: var(--ink-dim); font-weight: 500; }
+.rb-role > h5 em.lack { background: transparent; color: #ff9d92; }
+.rb-cand.st-waitlist { border-color: var(--line); }
+.cn { display: inline-block; justify-self: start; padding: 1px 9px; border-radius: 5px; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.rb-main b.cn { font-size: 14px; }
+.class-sum { margin: 0; }
+.class-sum table { width: 100%; text-align: center; }
+.class-sum th, .class-sum td { padding: 5px 8px; }
+.class-sum .cls-cell { font-weight: 800; width: 90px; }
+.class-sum td.cls-names { text-align: left; }
+.class-sum td.cls-names .cn { margin: 1px 3px 1px 0; font-size: 12.5px; }
+.class-sum tfoot td { font-weight: 800; border-top: 2px solid var(--line); }

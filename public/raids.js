@@ -262,8 +262,13 @@
   const infoCache = {}; // raidId -> { roster_confirmed_at, companions } 또는 null(데이터베이스 준비 전)
   const stamp = (iso) => `${fmtDate(iso)} ${fmtTime(iso)}`;
 
+  // 와우 직업 고유 색을 "글자 바탕색"으로 쓴다 (사제는 흰색, 주술사는 파랑이라 글자만 흰색)
+  const CLS_COLOR = { 전사: '#C69B6D', 성기사: '#F48CBA', 사냥꾼: '#AAD372', 도적: '#FFF468', 사제: '#FFFFFF', 주술사: '#0070DD', 마법사: '#3FC7EB', 흑마법사: '#8788EE', 드루이드: '#FF7C0A' };
+  const clsStyle = (c) => (CLS_COLOR[c] ? `background:${CLS_COLOR[c]};color:${c === '주술사' ? '#fff' : '#14110a'}` : '');
+  const nameChip = (name, cls) => `<b class="cn" style="${clsStyle(cls)}">${esc(name)}</b>`;
+
   function dmBadge(s, locked) {
-    if (s.external) return '<span class="rb-tag mute">DM 없음(외부)</span>';
+    if (s.external) return '';
     if (s.dm_status === 'sent') return '<span class="rb-tag ok">✉️ DM 전송됨</span>';
     if (s.dm_status === 'failed') return '<span class="rb-tag bad">⚠️ DM 실패</span>';
     return locked ? '<span class="rb-tag warn">📭 DM 못 받음</span>' : '<span class="rb-tag mute">DM 미발송</span>';
@@ -277,12 +282,11 @@
     const dm = locked && !s.external && s.dm_status !== 'sent'
       ? `<button class="btn small primary" type="button" data-act="dm" data-id="${esc(s.signup_id)}" data-raid="${rid}">${s.dm_status === 'failed' ? 'DM 다시' : 'DM 보내기'}</button>`
       : '';
-    return `<div class="rb-seat${s.external ? ' ext' : ''}">
-      <span class="rb-ico">${ICON[s.role] || ''}</span>
+    return `<div class="rb-seat">
       <div class="rb-main">
-        <b>${esc(s.character_name)}</b>
+        ${nameChip(s.character_name, s.class)}
         <span class="rb-sub">${esc(s.class)} · ${specTxt(s)}${kindTxt(s)}${s.ilvl ? ` · 템 ${esc(s.ilvl)}` : ''}</span>
-        <span class="rb-tags"><span class="rb-tag ${s.external ? 'ext' : 'mem'}">${s.external ? '외부' : '길드원'}</span>${dmBadge(s, locked)}${s.swap_ok ? '<span class="rb-tag mute">스왑 가능</span>' : ''}</span>
+        <span class="rb-tags">${s.external ? '<span class="rb-tag">외부</span>' : ''}${dmBadge(s, locked)}${s.swap_ok ? '<span class="rb-tag mute">스왑 가능</span>' : ''}</span>
       </div>
       <div class="rb-act">${dm}${out}</div>
     </div>`;
@@ -312,7 +316,7 @@
       <span>평균 템렙 <b>${avg}</b></span><span>길드원 ${members.length} · 외부 ${conf.length - members.length}</span>
       ${locked ? `<span class="${unsent.length ? 'lack' : 'ok'}">DM 전송 <b>${sentN}</b>/${members.length}${unsent.length ? ` · 못 받음 ${unsent.length}` : ''}</span>` : ''}
     </div>
-    <div class="rb-legend"><span class="rb-tag mem">길드원</span><span class="rb-tag ext">외부</span><span class="rb-tag ok">✉️ DM 전송됨</span><span class="rb-tag warn">📭 DM 못 받음</span><span class="rb-tag bad">⚠️ DM 실패</span></div>`;
+    `;
 
     // 역할별 자리판
     const roles = ['tank', 'healer', 'dps']
@@ -371,7 +375,7 @@
     const apps2 = [...pend].sort((a, b) => (order[a.status] || 9) - (order[b.status] || 9));
     const appItem = (s) => `<div class="rb-cand st-${esc(s.status)}">
       <div class="rb-main">
-        <b>${esc(s.character_name)}</b> ${s.status === 'waitlist' ? '<span class="rb-tag wait">예비</span>' : s.status === 'declined' ? '<span class="rb-tag bad">반려</span>' : '<span class="rb-tag mem">신청</span>'}
+        ${nameChip(s.character_name, s.class)} ${s.status === 'waitlist' ? '<span class="rb-tag">예비</span>' : s.status === 'declined' ? '<span class="rb-tag">반려</span>' : ''}
         <span class="rb-sub">${esc(s.class)} · ${specTxt(s)}${kindTxt(s)}${s.ilvl ? ` · 템 ${esc(s.ilvl)}` : ''}${s.who ? ` · ${esc(s.who)}` : ''}</span>
         ${s.memo ? `<span class="rb-sub">💬 ${esc(s.memo)}</span>` : ''}
       </div>
@@ -382,7 +386,7 @@
     const comps = (info && info.companions) || [];
     const compItem = (c) => `<div class="rb-cand">
       <div class="rb-main">
-        <b>${esc(c.char_name)}</b> <span class="rb-tag ${c.external ? 'ext' : 'mem'}">${c.external ? '외부' : '길드원'}</span>
+        ${nameChip(c.char_name, c.class)} ${c.external ? '<span class="rb-tag">외부</span>' : ''}
         <span class="rb-sub">${ICON[c.role] || ''} ${esc(c.class)} · ${esc(c.spec || '특성 미정')}${c.role === 'dps' && c.kind ? `·${KIND[c.kind]}` : ''}${c.ilvl ? ` · 템 ${esc(c.ilvl)}` : ''}</span>
         <span class="rb-sub">🤝 ${esc(c.times)}번 함께 · 마지막 ${esc(fmtDate(c.last_at))}${c.who ? ` · ${esc(c.who)}` : ''}</span>
       </div>
@@ -411,13 +415,14 @@
       const cf = conf.filter((s) => s.class === c);
       const cp = pend.filter((s) => s.class === c && s.status !== 'declined');
       const iv = cf.map((s) => s.ilvl).filter((x) => x != null);
-      return `<tr><td>${esc(c)}</td><td>${cf.length}</td><td>${cp.length}</td><td>${iv.length ? (iv.reduce((a, b) => a + b, 0) / iv.length).toFixed(1) : '-'}</td></tr>`;
+      return `<tr><td class="cls-cell" style="${clsStyle(c)}">${esc(c)}</td><td>${cf.length}</td><td>${cp.length}</td><td>${iv.length ? (iv.reduce((a, b) => a + b, 0) / iv.length).toFixed(1) : '-'}</td><td class="cls-names">${cf.map((s) => nameChip(s.character_name, c)).join(' ')}</td></tr>`;
     }).join('');
-    const classTable = `<details class="class-table"><summary>직업별 현황</summary><div class="table-wrap"><table class="roster-table compact"><thead><tr><th>직업</th><th>앉음</th><th>신청·예비</th><th>평균 템렙</th></tr></thead><tbody>${classRows}</tbody></table></div></details>`;
+    const pendAll = pend.filter((s) => s.status !== 'declined').length;
+    const classTable = `<div class="table-wrap class-sum"><table class="roster-table compact"><thead><tr><th>직업</th><th>확정</th><th>대기+후보</th><th>확정 평균 템레벨</th><th>현재 구성원</th></tr></thead><tbody>${classRows}</tbody><tfoot><tr><td>합계</td><td>${conf.length}</td><td>${pendAll}</td><td></td><td></td></tr></tfoot></table></div>`;
     const lateHtml = lateCancels.length ? `<p class="hint">⚠️ 시작 3시간 이내에 취소한 사람: ${lateCancels.map((s) => `${esc(s.character_name)}${s.who ? ` (${esc(s.who)})` : ''}`).join(', ')}</p>` : '';
     const dbNote = info ? '' : '<p class="hint">⚠️ 편성 확정·함께했던 사람 기능은 데이터베이스 업데이트(stage5b-roster.sql) 후에 켜져요.</p>';
 
-    return `<div class="rb">${dbNote}${head}<div class="rb-roles">${roles}</div>${confirmBar}${gapHtml}${cands}${classTable}${lateHtml}${settingsForm(r)}</div>`;
+    return `<div class="rb">${dbNote}${head}${classTable}<div class="rb-roles">${roles}</div>${confirmBar}${gapHtml}${cands}${lateHtml}${settingsForm(r)}</div>`;
   }
 
   // 신청을 안 받은 외부 인원을 이름으로 찾아 바로 넣기

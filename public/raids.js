@@ -854,12 +854,15 @@
         <label class="grow">안내 문구<input name="note" type="text" maxlength="120" placeholder="예: 디스코드 참석 필수, DBM 설치"></label>
       </div>
       <div class="form-row loot-row">
+        <div class="loot-pick"><span class="lbl">탐수</span>
+          <input name="lootcount" type="text" maxlength="3" placeholder="예: 4 또는 4+" inputmode="text" style="width:8em"></div>
+      </div>
+      <div class="form-row loot-row">
         <div class="loot-pick"><span class="lbl">템 룰</span>
           <label class="type-opt"><input type="radio" name="lootrule" value="주사위팟" checked><span>🎲 주사위팟</span></label>
           <label class="type-opt"><input type="radio" name="lootrule" value="올분골팟"><span>💰 올분 골팟</span></label>
           <label class="type-opt"><input type="radio" name="lootrule" value="무득분골팟"><span>💰 무득분 골팟</span></label></div>
         <label class="loot-detail" style="display:none">골팟 금액 <small>(예: 50/10)</small><input name="lootdetail" type="text" maxlength="20" placeholder="50/10" inputmode="numeric"></label>
-        <label class="loot-detail" style="display:none">탐수 <small>(예: 4 또는 4+)</small><input name="lootcount" type="text" maxlength="3" placeholder="4" inputmode="text" style="width:5em"></label>
       </div>
       <div class="form-row">
         <label class="chk"><input name="enchant" type="checkbox"> 🧪 마부(마법부여) 필요</label>
@@ -913,7 +916,7 @@
     const lr = f.querySelector('input[name="lootrule"]:checked').value;
     const detail = f.lootdetail.value.trim();
     const tams = f.lootcount.value.replace(/\s/g, '');
-    const rule = lr === '주사위팟' ? '주사위팟' : `${lr === '무득분골팟' ? '무득분' : '올분'} 골팟${detail ? ` (${detail})` : ''}${tams ? ` ${tams}탐` : ''}`;
+    const rule = (lr === '주사위팟' ? '주사위팟' : `${lr === '무득분골팟' ? '무득분' : '올분'} 골팟${detail ? ` (${detail})` : ''}`) + (tams ? ` ${tams}탐` : '');
     return `${base} ${day} ${rule} ${f.enchant.checked ? '마부 필요' : '마부 불필요'}, ${f.doping.checked ? '도핑 필요' : '도핑 불필요'}, 모집합니다.`;
   }
   function updateTitle(f) {

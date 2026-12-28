@@ -42,7 +42,33 @@
     window.dispatchEvent(new CustomEvent('hl-auth', { detail }));
   }
 
+  // 로그인에 실패하면 Supabase 가 주소(?error_description=…)에 이유를 붙여 돌려보낸다. 조용히 넘기지 않고 알려 준다.
+  function loginFailure() {
+    const q = new URLSearchParams(location.search);
+    const h = new URLSearchParams(location.hash.replace(/^#\/?[^?]*\??/, ''));
+    const desc = q.get('error_description') || h.get('error_description') || '';
+    if (!desc && !q.get('error') && !h.get('error')) return null;
+    history.replaceState(null, '', location.pathname + (location.hash.split('?')[0] || ''));
+    return desc.replace(/\+/g, ' ');
+  }
+  const failure = loginFailure();
+
   async function render(session) {
+    if (!session && failure) {
+      const noEmail = /email/i.test(failure);
+      emit({ session: null, userId: null, rank: null, name: '' });
+      box.innerHTML = '<button class="btn login-btn" type="button" id="loginBtn">🔑 디스코드로 로그인</button>';
+      box.querySelector('#loginBtn').onclick = login;
+      card.innerHTML = `<div class="placeholder lock"><div class="ph-icon">⚠️</div><h3>디스코드 로그인에 실패했습니다</h3>
+        ${noEmail
+          ? `<p>디스코드 계정에 <b>인증된 이메일</b>이 없어서 로그인이 안 되는 경우입니다.</p>
+             <p><b>해결 방법</b><br>1. 디스코드 앱 → ⚙️ 사용자 설정 → <b>내 계정</b><br>2. <b>이메일</b>이 비어 있으면 이메일을 추가하고, 이미 있으면 <b>"인증"</b>을 눌러 메일의 링크를 확인<br>3. 인증이 끝나면 여기서 다시 로그인</p>`
+             : `<p>${esc(failure)}</p><p>잠시 뒤 다시 시도해도 안 되면 길마에게 알려 주세요.</p>`}
+        <button class="btn" type="button" id="loginBtn2">🔑 다시 로그인</button></div>`;
+      card.querySelector('#loginBtn2').onclick = login;
+      if (!location.hash.startsWith('#/member')) location.hash = '#/member';
+      return;
+    }
     if (!session) {
       emit({ session: null, userId: null, rank: null, name: '' });
       box.innerHTML = '<button class="btn login-btn" type="button" id="loginBtn">🔑 디스코드로 로그인</button>';

@@ -773,3 +773,12 @@ input[type="date"]::-webkit-calendar-picker-indicator, input[type="time"]::-webk
 [data-drag].dragging { opacity: .45; }
 .is-dragging .rb-role[data-drop], .is-dragging .rb-cands[data-drop] { outline: 1px dashed var(--gold-dim); outline-offset: 4px; border-radius: 10px; }
 .rb-role.drop-hot, .rb-cands.drop-hot { outline: 2px solid var(--gold); outline-offset: 4px; background: rgba(232, 192, 90, .07); border-radius: 10px; }
+/* 직업별 현황: 직업은 이름표처럼 동글게, 역할 칸 머리는 색으로 구분 */
+.class-sum .cls-pill { padding: 3px 14px; border-radius: 999px; font-size: 14px; min-width: 72px; text-align: center; }
+.class-sum th.rh { text-align: center; }
+.class-sum th.rh-탱 { color: #8fb4f0; }
+.class-sum th.rh-힐 { color: #8fe0a0; }
+.class-sum th.rh-근딜 { color: #ffb067; }
+.class-sum th.rh-원딜 { color: #c9a8f0; }
+.class-sum td .zero { color: var(--ink-dim); opacity: .6; }
+.class-sum td b { color: var(--ink); }

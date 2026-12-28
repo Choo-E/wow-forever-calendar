@@ -410,16 +410,16 @@
       <div class="rb-tabs">${tabBtn('apply', `길드 신청자 ${pend.filter((s) => s.status !== 'declined').length}`)}${tabBtn('comp', `함께했던 사람${info ? ` ${comps.length}` : ''}`)}${tabBtn('ext', '외부 인원 추가')}</div>
       <div class="rb-panel">${panel}</div></section>`;
 
-    // 직업별 현황 (엑셀 "직업" 표)
+    // 직업별 현황 (엑셀 "직업" 표): 직업별 확정 인원 + 역할(탱·힐·근딜·원딜)별 인원 + 현재 구성원
+    const roleCols = [['탱', (s) => s.role === 'tank'], ['힐', (s) => s.role === 'healer'], ['근딜', (s) => s.role === 'dps' && s.kind !== 'ranged'], ['원딜', (s) => s.role === 'dps' && s.kind === 'ranged']];
+    const cnt = (n) => (n ? `<b>${n}</b>` : '<span class="zero">-</span>');
     const classRows = G.CLASSES.map((c) => {
       const cf = conf.filter((s) => s.class === c);
       const cp = pend.filter((s) => s.class === c && s.status !== 'declined');
-      const iv = cf.map((s) => s.ilvl).filter((x) => x != null);
-      return `<tr><td class="cls-cell" style="${clsStyle(c)}">${esc(c)}</td><td>${cf.length}</td><td>${cp.length}</td><td>${iv.length ? (iv.reduce((a, b) => a + b, 0) / iv.length).toFixed(1) : '-'}</td><td class="cls-names">${cf.map((s) => nameChip(s.character_name, c)).join(' ')}</td></tr>`;
+      return `<tr><td><span class="cn cls-pill" style="${clsStyle(c)}">${esc(c)}</span></td><td>${cf.length}</td><td>${cp.length}</td>${roleCols.map(([, f]) => `<td>${cnt(cf.filter(f).length)}</td>`).join('')}<td class="cls-names">${cf.map((s) => nameChip(s.character_name, c)).join(' ')}</td></tr>`;
     }).join('');
     const pendAll = pend.filter((s) => s.status !== 'declined').length;
-    const classTable = `<div class="table-wrap class-sum"><table class="roster-table compact"><thead><tr><th>직업</th><th>확정</th><th>대기+후보</th><th>확정 평균 템레벨</th><th>현재 구성원</th></tr></thead><tbody>${classRows}</tbody><tfoot><tr><td>합계</td><td>${conf.length}</td><td>${pendAll}</td><td></td><td></td></tr></tfoot></table></div>`;
-    const lateHtml = lateCancels.length ? `<p class="hint">⚠️ 시작 3시간 이내에 취소한 사람: ${lateCancels.map((s) => `${esc(s.character_name)}${s.who ? ` (${esc(s.who)})` : ''}`).join(', ')}</p>` : '';
+    const classTable = `<div class="table-wrap class-sum"><table class="roster-table compact"><thead><tr><th>직업</th><th>확정</th><th>대기+후보</th>${roleCols.map(([n]) => `<th class="rh rh-${n}">${n}</th>`).join('')}<th>현재 구성원</th></tr></thead><tbody>${classRows}</tbody><tfoot><tr><td>합계</td><td>${conf.length}</td><td>${pendAll}</td>${roleCols.map(([, f]) => `<td>${conf.filter(f).length}</td>`).join('')}<td></td></tr></tfoot></table></div>`;    const lateHtml = lateCancels.length ? `<p class="hint">⚠️ 시작 3시간 이내에 취소한 사람: ${lateCancels.map((s) => `${esc(s.character_name)}${s.who ? ` (${esc(s.who)})` : ''}`).join(', ')}</p>` : '';
     const dbNote = info ? '' : '<p class="hint">⚠️ 편성 확정·함께했던 사람 기능은 데이터베이스 업데이트(stage5b-roster.sql) 후에 켜져요.</p>';
 
     return `<div class="rb">${dbNote}${head}<div class="rb-roles">${roles}</div>${confirmBar}${gapHtml}${cands}<h4 class="sub-title">직업별 현황</h4>${classTable}${lateHtml}${settingsForm(r)}</div>`;

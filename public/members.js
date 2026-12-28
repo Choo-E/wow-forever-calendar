@@ -103,31 +103,104 @@
   async function loadMine() {
     const box = $('myChars');
     box.innerHTML = '<div class="empty">불러오는 중…</div>';
-    const { data, error } = await sb.from('characters').select('id, name, class, role, is_main').eq('owner', ctx.userId).order('created_at');
+    const [{ data, error }, specs] = await Promise.all([
+      sb.from('characters').select('id, name, class, role, is_main, spec, swap_ok, swap_spec, ilvl').order('created_at').eq('owner', ctx.userId),
+      window.hlGame ? window.hlGame.specs() : Promise.resolve([]),
+    ]);
     if (error) {
-      box.innerHTML = `<div class="empty">캐릭터를 불러오지 못했습니다. (${esc(friendly(error))})</div>`;
-      return;
+      // 5단계 SQL 실행 전이면 새 칸이 없어서 실패한다. 예전 칸만으로 다시 시도한다.
+      const old = await sb.from('characters').select('id, name, class, role, is_main').eq('owner', ctx.userId).order('created_at');
+      if (old.error) {
+        box.innerHTML = `<div class="empty">캐릭터를 불러오지 못했습니다. (${esc(friendly(error))})</div>`;
+        return;
+      }
+      return renderMine(box, old.data || [], []);
     }
-    const list = data || [];
+    renderMine(box, data || [], specs);
+  }
+
+  function renderMine(box, list, specs) {
+    const G = window.hlGame;
+    const hasSpecs = specs.length > 0;
+    const specText = (c) => (c.spec ? `${esc(c.spec)}${c.swap_ok && c.swap_spec ? ` <small>(스왑 ${esc(c.swap_spec)})</small>` : ''}` : '');
     const pendingNote = ctx.rank === 'pending' ? '<div class="banner">⏳ 승인 전에도 캐릭터를 등록해 둘 수 있습니다. 길마·관리자가 승인할 때 참고합니다. 명단에는 승인 후에 나타납니다.</div>' : '';
+    const classOpts = (G ? G.CLASSES : CLASSES).map((c) => `<option>${c}</option>`).join('');
     box.innerHTML = `${pendingNote}
-      <div class="char-list">${list.length ? list.map((c) => `<div class="char-row"><div class="char-info"><b>${c.is_main ? '<span class="star" title="대표 캐릭터">★</span> ' : ''}${esc(c.name)}</b><span>${esc(c.class)}</span>${roleTag(c.role)}</div><div class="char-actions">${c.is_main ? '' : `<button class="btn small" data-main="${esc(c.id)}" type="button">대표로</button>`}<button class="btn small danger" data-del="${esc(c.id)}" type="button">삭제</button></div></div>`).join('') : '<div class="empty">아직 등록한 캐릭터가 없습니다.</div>'}</div>
+      <div class="char-list">${list.length ? list.map((c) => `<div class="char-row"><div class="char-info"><b>${c.is_main ? '<span class="star" title="대표 캐릭터">★</span> ' : ''}${esc(c.name)}</b><span>${esc(c.class)}</span>${specText(c) ? `<span>${specText(c)}</span>` : ''}${roleTag(c.role)}${c.ilvl ? `<span class="muted">템렙 ${esc(c.ilvl)}</span>` : ''}</div><div class="char-actions">${c.is_main ? '' : `<button class="btn small" data-main="${esc(c.id)}" type="button">대표로</button>`}<button class="btn small danger" data-del="${esc(c.id)}" type="button">삭제</button></div></div>`).join('') : '<div class="empty">아직 등록한 캐릭터가 없습니다.</div>'}</div>
       <form id="charForm" class="char-form">
         <h3>캐릭터 추가 <small>(${list.length}/10)</small></h3>
         <div class="form-row">
-          <label>이름<input id="cName" type="text" maxlength="30" required autocomplete="off" placeholder="인게임 캐릭터 이름"></label>
-          <label>직업<select id="cClass" required>${CLASSES.map((c) => `<option>${c}</option>`).join('')}</select></label>
-          <label>역할<select id="cRole" required>${Object.entries(ROLES).map(([k, v]) => `<option value="${k}">${ROLE_ICON[k]} ${v}</option>`).join('')}</select></label>
-          <button class="btn" type="submit"${list.length >= 10 ? ' disabled' : ''}>등록</button>
+          <label class="grow">이름<input id="cName" type="text" maxlength="30" required autocomplete="off" placeholder="인게임 캐릭터 이름 (성까지 정확하게)"></label>
+          ${G ? '<button class="btn" id="cLookup" type="button" title="캐릭터 이름만 치면 블리자드 전투정보실에서 직업·템레벨을 가져옵니다">🔎 전투정보실에서 불러오기</button>' : ''}
         </div>
-        <p class="hint">이름은 인게임과 똑같이 적어 주세요. 같은 이름은 한 번만 등록할 수 있습니다.</p>
+        <div class="form-row">
+          <label>직업<select id="cClass" required>${classOpts}</select></label>
+          ${hasSpecs ? `<label>특성<select id="cSpec" required></select></label>` : `<label>역할<select id="cRole" required>${Object.entries(ROLES).map(([k, v]) => `<option value="${k}">${ROLE_ICON[k]} ${v}</option>`).join('')}</select></label>`}
+          ${hasSpecs ? '<label>템레벨<input id="cIlvl" type="number" min="0" max="300" placeholder="선택"></label>' : ''}
+        </div>
+        ${hasSpecs ? `<div class="form-row">
+          <label class="chk"><input id="cSwapOk" type="checkbox"> 스왑 가능</label>
+          <label>스왑 특성<select id="cSwapSpec" disabled></select></label>
+          <button class="btn" type="submit"${list.length >= 10 ? ' disabled' : ''}>등록</button>
+        </div>` : `<div class="form-row"><button class="btn" type="submit"${list.length >= 10 ? ' disabled' : ''}>등록</button></div>`}
+        <p class="hint">이름은 인게임과 똑같이 적어 주세요. 같은 이름은 한 번만 등록할 수 있습니다. 여기 적은 특성·스왑·템레벨은 레이드 신청 때 기본값으로 불러옵니다.</p>
       </form>`;
 
-    box.querySelector('#charForm').onsubmit = async (e) => {
+    const form = box.querySelector('#charForm');
+    const refreshSpecs = () => {
+      if (!hasSpecs) return;
+      const cls = $('cClass').value;
+      $('cSpec').innerHTML = G.specOptions(specs, cls, null, '특성 선택');
+      $('cSwapSpec').innerHTML = G.specOptions(specs, cls, null, '스왑 특성 선택');
+    };
+    if (hasSpecs) {
+      refreshSpecs();
+      $('cClass').onchange = refreshSpecs;
+      $('cSwapOk').onchange = () => ($('cSwapSpec').disabled = !$('cSwapOk').checked);
+    }
+    const lookup = $('cLookup');
+    if (lookup) {
+      lookup.onclick = async () => {
+        const name = $('cName').value.trim();
+        if (!name) return toast('먼저 캐릭터 이름을 입력해 주세요.', false);
+        lookup.disabled = true;
+        lookup.textContent = '불러오는 중…';
+        try {
+          const r = await G.armory(name);
+          if (r.class && (G.CLASSES.includes(r.class))) {
+            $('cClass').value = r.class;
+            refreshSpecs();
+          }
+          if (hasSpecs && r.spec) $('cSpec').value = r.spec;
+          if (hasSpecs && r.ilvl) $('cIlvl').value = r.ilvl;
+          toast(`${name}: ${[r.class, r.spec, r.ilvl ? `템렙 ${r.ilvl}` : null].filter(Boolean).join(' · ') || '조회 완료'}${r.spec ? '' : ' (특성은 직접 골라 주세요)'}`);
+        } catch (err) {
+          toast(err.message, false);
+        }
+        lookup.disabled = false;
+        lookup.textContent = '🔎 전투정보실에서 불러오기';
+      };
+    }
+
+    form.onsubmit = async (e) => {
       e.preventDefault();
       const name = $('cName').value.trim();
       if (!name) return toast('캐릭터 이름을 입력해 주세요.', false);
-      const { error: err } = await sb.from('characters').insert({ owner: ctx.userId, name, class: $('cClass').value, role: $('cRole').value, is_main: list.length === 0 });
+      const row = { owner: ctx.userId, name, class: $('cClass').value, is_main: list.length === 0 };
+      if (hasSpecs) {
+        const spec = $('cSpec').value;
+        if (!spec) return toast('특성을 골라 주세요.', false);
+        const info = specs.find((s) => s.class === row.class && s.spec === spec);
+        row.spec = spec;
+        row.role = info.role;
+        row.swap_ok = $('cSwapOk').checked;
+        row.swap_spec = row.swap_ok ? $('cSwapSpec').value || null : null;
+        if (row.swap_ok && (!row.swap_spec || row.swap_spec === spec)) return toast('스왑 가능한 다른 특성을 골라 주세요.', false);
+        row.ilvl = $('cIlvl').value ? Number($('cIlvl').value) : null;
+      } else {
+        row.role = $('cRole').value;
+      }
+      const { error: err } = await sb.from('characters').insert(row);
       if (err) return toast(friendly(err), false);
       toast(`${name} 등록 완료`);
       refreshAll();
@@ -150,7 +223,6 @@
       };
     });
   }
-
   // ───── 가입 승인 · 등급 관리 (호드평화유지단) ─────
   function rankOptions(selected, forPending) {
     const base = forPending ? ['newbie', 'member'] : ['pending', 'newbie', 'member'];

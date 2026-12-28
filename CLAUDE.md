@@ -78,6 +78,16 @@ WoW: Forever 관련 일정·패치·이벤트를 모아 보여주는 웹앱. 사
 - 시험할 때 신청을 지금 열려면 SQL로 `signup_opens_at`을 앞당기고, 끝나면 반드시 원래대로 되돌린다
 - 미시험: 여러 사람의 동시 신청·대기 승급(부계정 필요), "늦은 취소" 표시, 공대장 계급 사용자의 관리
 
+## 공격대 모집·신청·편성 (5단계, 3단계를 대체)
+- `supabase/stage5-recruit.sql`: 직업·특성 표 `class_specs`(엑셀 '목록' 시트와 동일), 캐릭터에 특성·스왑·템레벨 칸, 모집(raids)·반복 설정(raid_templates)·신청(raid_signups)에 칸 추가, 함수 `create_raid`·`get_recruit_defaults`·`update_raid`·`cancel_raid`·`get_my_templates`·`set_template_auto`·`apply_raid`·`cancel_signup`·`set_signup_status`·`edit_signup`·`add_external`·`remove_external`·`get_raids`·`get_raid_signups`·`ensure_raids`·`open_week_raids`. **stage5 실행 후에는 stage3 를 다시 실행하지 않는다** (같은 이름 함수를 옛 모양으로 되돌림)
+- 흐름: 공대장(공대장·관리자·길마)이 10인 지하 심굴 / 20인 하이잘 정상 / 40인 오닉시아 중 골라 모집 → 길드원이 캐릭터·특성·스왑·템렙으로 신청(선착순 자동 확정 없음) → 공대장이 **수락**해야 탱/힐/딜 자리에 채워짐 → 디스코드 DM
+- 같은 종류로 전에 올린 값(시간·탱힐딜 인원·최소 템렙·문구)이 기본값으로 올라온다. "매주 자동 반복"을 켜면 템플릿이 생기고 `open_week_raids`가 **월요일 0시(KST)에 그 주 것만** 연다 (pg_cron `0 15 * * 0` UTC + 화면 진입 시 `ensure_raids`가 같은 일을 하는 안전판)
+- 외부 인원은 `raid_signups.external = true`, profile/character 없이 이름·직업·특성만 저장. 신청 표는 신청 당시 캐릭터 정보를 복사해 저장(snapshot)
+- 편성 화면(`public/raids.js`)의 "비어 있는 자리": 역할별 부족 인원 + 가능한 직업 + 스왑으로 메울 수 있는 사람 + 근딜/원딜 수, 직업별 현황표(엑셀 '요약' 시트 대응)
+- `public/gamedata.js`: 직업 목록·특성 표 로더·전투정보실 조회(`armory-lookup`) 공용
+- Edge Function(`supabase/functions/`): `notify-accept`(수락 DM, 비밀값 `DISCORD_BOT_TOKEN`), `armory-lookup`(블리자드 API, `BLIZZARD_CLIENT_ID/SECRET`). 배포·비밀값 설정은 `docs/stage5-setup.md`. **비밀값은 Supabase Secrets에만 둔다**
+- 미시험: 실제 DB에서 SQL 실행, DM 전송, 전투정보실 응답 모양(특성 추정), 월요일 0시 자동 열기, 폰 화면
+
 ## 공지·회의록·출석 (4단계)
 - `supabase/stage4-records.sql`: `meetings`(회의록), `meeting_revisions`(확정 후 수정 이력, 트리거가 자동 기록), `raid_results`, `raid_attendance` 표와 함수(`get_past_raids`, `get_raid_attendance`, `record_attendance`, `save_raid_result`, `get_attendance_stats`). 바꿨으면 Supabase SQL Editor에서 다시 실행(여러 번 실행해도 안전)
 - **회의록은 호드평화유지단(간부·길마)만** 읽고 쓴다 (RLS `is_officer()`). 확정 후 고치면 고치기 전 내용이 `meeting_revisions`에 남는다. 공개 저장소·공개 화면에는 회의 내용이 절대 들어가지 않는다

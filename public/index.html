@@ -16,7 +16,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Noto+Serif+KR:wght@500;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css?v=20261130d">
+  <link rel="stylesheet" href="style.css?v=20261228a">
 </head>
 <body>
   <header class="top">
@@ -121,10 +121,10 @@
 
     <!-- 레이드 -->
     <section class="panel" data-panel="raid" hidden>
-      <header class="page-head"><h1>레이드</h1><p>정기 레이드 일정과 신청 안내입니다.</p></header>
+      <header class="page-head"><h1>레이드</h1><p>공대장이 올린 공격대 모집에 신청하고, 수락 결과를 디스코드로 받습니다.</p></header>
       <div class="banner" id="raidBanner">🔑 <b>레이드 신청은 로그인 후 이용할 수 있습니다.</b> 디스코드로 로그인하고 길마·관리자의 승인을 받으면 이 화면에서 직접 신청합니다.</div>
       <section class="block" id="raidSignupBlock" hidden>
-        <h2 class="block-title"><span>레이드 신청</span></h2>
+        <h2 class="block-title"><span>모집 중인 공격대</span></h2>
         <div id="raidSignup"></div>
       </section>
       <section class="block">
@@ -132,20 +132,20 @@
         <div id="raidList" class="guild-list"></div>
       </section>
       <section class="block">
-        <h2 class="block-title"><span>신청 방식 (예정)</span></h2>
+        <h2 class="block-title"><span>신청 방식</span></h2>
         <div class="steps">
-          <div class="step"><span class="n">1</span><div><h3>신청 오픈</h3><p>매주 <b>목요일 21:00</b>(한국 시간)에 그 주말 레이드 신청이 열립니다.</p></div></div>
-          <div class="step"><span class="n">2</span><div><h3>역할별 선착순</h3><p>탱·힐·딜 <b>역할별 정원</b> 안에서 신청 순서대로 확정되고, 넘치면 대기가 됩니다. 정원은 레이드마다 정합니다.</p></div></div>
-          <div class="step"><span class="n">3</span><div><h3>공대장 확정</h3><p>길마 또는 공대장이 신청자 중에서 <b>최종 참석자</b>를 확정합니다.</p></div></div>
-          <div class="step"><span class="n">4</span><div><h3>디스코드 알림</h3><p>확정되면 디스코드에 공대 명단이 올라오고, 하루 전과 시작 전에 알림이 갑니다.</p></div></div>
+          <div class="step"><span class="n">1</span><div><h3>공대장이 모집 올리기</h3><p>공대장이 <b>10인 지하 심굴 · 20인 하이잘 정상 · 40인 오닉시아</b> 중 하나를 골라 날짜와 탱·힐·딜 인원을 정해 올립니다. 매주 같은 시간이면 "자동 반복"을 켜 두면 <b>월요일 0시</b>에 그 주 모집이 알아서 열립니다.</p></div></div>
+          <div class="step"><span class="n">2</span><div><h3>길드원 신청</h3><p>모집 카드에서 <b>캐릭터를 고르면 특성·스왑·템레벨이 자동으로 채워집니다.</b> 바꿀 것만 바꾸고 신청을 누르세요. (캐릭터는 멤버 탭에서 한 번만 등록)</p></div></div>
+          <div class="step"><span class="n">3</span><div><h3>공대장 수락·편성</h3><p>공대장이 신청자를 보고 <b>수락</b>하면 탱·힐·딜 자리가 채워지고, 부족한 직업도 한눈에 보입니다. 신청 없이 외부 인원도 이름으로 넣을 수 있습니다.</p></div></div>
+          <div class="step"><span class="n">4</span><div><h3>디스코드 알림</h3><p>수락되면 <b>디스코드 개인 메시지(DM)</b>로 알려 드립니다. 디스코드 설정에서 "서버 멤버가 보내는 DM 허용"이 꺼져 있으면 받지 못할 수 있어요.</p></div></div>
         </div>
         <div class="rules">
-          <h3>신청 규칙 (시험 운영 · 바뀔 수 있음)</h3>
+          <h3>신청 규칙</h3>
           <ul>
-            <li>신입 포함 모든 길드원이 신청할 수 있습니다.</li>
-            <li>한 사람은 같은 레이드에 <b>캐릭터 1개만</b> 신청할 수 있습니다. (토요일·일요일은 별개의 레이드입니다.)</li>
-            <li>레이드 시작 전까지 취소할 수 있습니다. 시작 3시간 이내 취소는 "늦은 취소"로 공대장에게만 표시됩니다.</li>
-            <li>신청 마감 시각은 정해지는 대로 안내합니다.</li>
+            <li>한 사람은 같은 모집에 <b>캐릭터 1개만</b> 신청할 수 있습니다. 모집이 다르면(예: 토요일 10인, 일요일 20인) 각각 신청합니다.</li>
+            <li>신청은 선착순이 아니라 <b>공대장이 수락해야 확정</b>됩니다. 조건(최소 템렙 등)은 모집 카드에 적혀 있습니다.</li>
+            <li>수락된 뒤에도 시작 전까지 취소할 수 있습니다. 시작 3시간 이내 취소는 "늦은 취소"로 공대장에게만 표시됩니다.</li>
+            <li>레이드 중에는 <b>디스코드 참석 필수</b>입니다.</li>
           </ul>
         </div>
       </section>
@@ -158,7 +158,7 @@
         <div id="attStats"></div>
       </section>
       <section class="block" id="raidAdminBlock" hidden>
-        <h2 class="block-title"><span>정기 레이드 설정 (관리자 · 길마)</span></h2>
+        <h2 class="block-title"><span>공격대 모집 올리기 (공대장 · 관리자 · 길마)</span></h2>
         <div id="raidAdmin"></div>
       </section>
     </section>
@@ -257,13 +257,14 @@
   </nav>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.47.10/dist/umd/supabase.js"></script>
-  <script src="config.js?v=20261130d"></script>
-  <script src="app.js?v=20261130d"></script>
-  <script src="auth.js?v=20261130d"></script>
-  <script src="members.js?v=20261130d"></script>
-  <script src="raids.js?v=20261130d"></script>
-  <script src="notices.js?v=20261130d"></script>
-  <script src="minutes.js?v=20261130d"></script>
-  <script src="records.js?v=20261130d"></script>
+  <script src="config.js?v=20261228a"></script>
+  <script src="app.js?v=20261228a"></script>
+  <script src="auth.js?v=20261228a"></script>
+  <script src="gamedata.js?v=20261228a"></script>
+  <script src="members.js?v=20261228a"></script>
+  <script src="raids.js?v=20261228a"></script>
+  <script src="notices.js?v=20261228a"></script>
+  <script src="minutes.js?v=20261228a"></script>
+  <script src="records.js?v=20261228a"></script>
 </body>
 </html>

@@ -742,3 +742,4 @@ em.over { background: #2a2210; color: var(--gold-hi); }
   .rb-cand .rb-act { width: 100%; justify-content: flex-start; }
   .rb-confirm-act .btn { flex: 1; }
 }
+.rb-main .rb-tag { justify-self: start; }

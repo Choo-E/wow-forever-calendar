@@ -163,7 +163,7 @@
     if (r.my_signup_id) {
       const st = r.my_status;
       parts.push(`<span class="my-status st-${esc(st)}">내 신청: <b>${esc(STATUS[st] || st)}</b> · ${ICON[r.my_role] || ''} ${esc(ROLES[r.my_role] || '')}</span>`);
-      if (now < starts && st !== 'declined') parts.push(`<button class="btn small danger" type="button" data-act="cancel" data-raid="${esc(r.id)}">신청 취소</button>`);
+      if (now < starts && st !== 'declined') parts.push(`<button class="btn small danger" type="button" data-act="cancel" data-raid="${esc(r.id)}">❌ 신청 취소하기</button>`);
     }
     if (!r.my_signup_id || r.my_status === 'signed' || r.my_status === 'waitlist') {
       if (now < opens) parts.push(`<span class="muted">신청 오픈 <b>${esc(fmtDate(r.signup_opens_at))} ${esc(fmtTime(r.signup_opens_at))}</b> · 오픈까지 ${esc(fmtLeft(opens - now))}</span>`);
@@ -704,9 +704,21 @@
       toast(errText(error), false);
     };
     if (act === 'cancel') {
+      if (!confirm('정말 신청을 취소할까요?\n취소하면 공대장에게 디스코드로 바로 알림이 갑니다.')) {
+        b.disabled = false;
+        return;
+      }
       const { error } = await sb.rpc('cancel_signup', { p_raid: b.dataset.raid });
       if (error) return fail(error);
-      return after('신청을 취소했습니다.');
+      // 공대장에게 DM (실패해도 취소 자체는 이미 끝났다)
+      let dmNote = '';
+      try {
+        const { data: res, error: fe } = await sb.functions.invoke('notify-cancel', { body: { raid_id: b.dataset.raid } });
+        if (fe || (res && res.error)) dmNote = ' (공대장 DM 전송은 실패했어요. 디스코드로 직접 알려 주세요.)';
+      } catch (e) {
+        dmNote = ' (공대장 DM 전송은 실패했어요. 디스코드로 직접 알려 주세요.)';
+      }
+      return after(`신청을 취소했습니다. 공대장에게 알렸어요.${dmNote}`.replace('공대장에게 알렸어요. (', '('));
     }
     if (act === 'setst') {
       const { error } = await sb.rpc('set_signup_status', { p_signup: b.dataset.id, p_status: b.dataset.st });

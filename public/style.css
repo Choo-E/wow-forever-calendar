@@ -805,3 +805,7 @@ a.btn.armory:hover { border-color: var(--gold); color: var(--gold-hi); }
 .loot-pick .lbl{font-size:.85rem;color:#c9b98a;margin-right:4px}
 .title-preview{width:100%;font-weight:700;color:#ffd77a;background:rgba(255,215,122,.06);cursor:default}
 @media (max-width: 680px) { .raid-main h3 small { font-size: 18px; } }
+/* 직업별 현황표: 머리글과 숫자를 모두 가운데 정렬 (현재 구성원만 왼쪽) */
+.class-sum th, .class-sum td { text-align: center; vertical-align: middle; }
+.class-sum th:first-child, .class-sum td:first-child { text-align: left; }
+.class-sum th:last-child, .class-sum td:last-child, .class-sum td.cls-names { text-align: left; }

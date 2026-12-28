@@ -14,6 +14,7 @@
   const STATUS = { signed: '공대장 검토 중', waitlist: '대기', confirmed: '✅ 편성 확정', declined: '이번엔 선정되지 않았어요', cancelled: '취소' };
   const STATUS_LIST = { signed: '신청됨', waitlist: '대기', confirmed: '신청됨', declined: '선정 안 됨', cancelled: '취소' }; // 길드원 명단: 편성은 공대장만 본다
   const WEEK = ['일', '월', '화', '수', '목', '금', '토'];
+  const LOOT_RULES = ['주사위팟', '올분골팟', '무득분골팟'];
   const TYPES = { 10: '지하 심굴 10인', 20: '하이잘 정상 20인', 40: '오닉시아의 둥지 40인' };
   const toast = (t, ok = true) => (window.hlToast ? window.hlToast(t, ok) : undefined);
 
@@ -855,7 +856,8 @@
       <div class="form-row loot-row">
         <div class="loot-pick"><span class="lbl">템 룰</span>
           <label class="type-opt"><input type="radio" name="lootrule" value="주사위팟" checked><span>🎲 주사위팟</span></label>
-          <label class="type-opt"><input type="radio" name="lootrule" value="골팟"><span>💰 골팟</span></label></div>
+          <label class="type-opt"><input type="radio" name="lootrule" value="올분골팟"><span>💰 올분 골팟</span></label>
+          <label class="type-opt"><input type="radio" name="lootrule" value="무득분골팟"><span>💰 무득분 골팟</span></label></div>
         <label class="loot-detail" style="display:none">골팟 금액 <small>(예: 50/10)</small><input name="lootdetail" type="text" maxlength="20" placeholder="50/10" inputmode="numeric"></label>
       </div>
       <div class="form-row">
@@ -884,7 +886,7 @@
     f.note.value = data.note || '';
     f.time.value = data.time || '20:00';
     f.repeat.checked = Boolean(data.auto_open);
-    const lr = f.querySelector(`input[name="lootrule"][value="${data.loot_rule === '골팟' ? '골팟' : '주사위팟'}"]`);
+    const lr = f.querySelector(`input[name="lootrule"][value="${LOOT_RULES.includes(data.loot_rule) ? data.loot_rule : data.loot_rule === '골팟' ? '올분골팟' : '주사위팟'}"]`);
     if (lr) lr.checked = true;
     f.lootdetail.value = data.loot_detail || '';
     f.enchant.checked = Boolean(data.need_enchant);
@@ -906,14 +908,14 @@
     const base = TYPES[f.type.value] || '';
     const m = /^\d{4}-(\d{2})-(\d{2})$/.exec(f.date.value || '');
     const day = m ? `${Number(m[1])}월${Number(m[2])}일` : '날짜 미정';
-    const gold = f.querySelector('input[name="lootrule"]:checked').value === '골팟';
+    const lr = f.querySelector('input[name="lootrule"]:checked').value;
     const detail = f.lootdetail.value.trim();
-    const rule = gold ? `올분 골팟${detail ? ` (${detail})` : ''}` : '주사위팟';
+    const rule = lr === '주사위팟' ? '주사위팟' : `${lr === '무득분골팟' ? '무득분' : '올분'} 골팟${detail ? ` (${detail})` : ''}`;
     return `${base} ${day} ${rule} ${f.enchant.checked ? '마부 필요' : '마부 불필요'}, ${f.doping.checked ? '도핑 필요' : '도핑 불필요'}, 모집합니다.`;
   }
   function updateTitle(f) {
     if (!f || !f.raidtitle) return;
-    const gold = f.querySelector('input[name="lootrule"]:checked').value === '골팟';
+    const gold = f.querySelector('input[name="lootrule"]:checked').value !== '주사위팟';
     const box = f.querySelector('.loot-detail');
     if (box) box.style.display = gold ? '' : 'none';
     f.raidtitle.value = buildTitle(f);

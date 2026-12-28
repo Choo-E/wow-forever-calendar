@@ -134,6 +134,7 @@
           <label class="grow">이름<input id="cName" type="text" maxlength="30" required autocomplete="off" placeholder="인게임 이름 그대로 (띄어쓰기 포함) 예: 솔직한 차차술"></label>
           ${G ? '<button class="btn" id="cLookup" type="button" title="캐릭터 이름만 치면 블리자드 전투정보실에서 직업·템레벨을 가져옵니다">🔎 전투정보실에서 불러오기</button>' : ''}
         </div>
+        ${G ? '<div id="cVerify" class="verify" aria-live="polite"></div>' : ''}
         <div class="form-row">
           <label>직업<select id="cClass" required>${classOpts}</select></label>
           ${hasSpecs ? `<label>특성<select id="cSpec" required></select></label>` : `<label>역할<select id="cRole" required>${Object.entries(ROLES).map(([k, v]) => `<option value="${k}">${ROLE_ICON[k]} ${v}</option>`).join('')}</select></label>`}
@@ -159,27 +160,70 @@
       $('cClass').onchange = refreshSpecs;
       $('cSwapOk').onchange = () => ($('cSwapSpec').disabled = !$('cSwapOk').checked);
     }
-    const lookup = $('cLookup');
-    if (lookup) {
-      lookup.onclick = async () => {
-        const name = $('cName').value.trim();
-        if (!name) return toast('먼저 캐릭터 이름을 입력해 주세요.', false);
-        lookup.disabled = true;
-        lookup.textContent = '불러오는 중…';
-        try {
-          const r = await G.armory(name);
-          if (r.class && (G.CLASSES.includes(r.class))) {
+    // 이름 확인: 전투정보실(블리자드 API)에서 찾아지면 ✅, 못 찾으면 ❌. 못 찾으면 등록할 수 없다.
+    const vbox = $('cVerify');
+    let seq = 0;
+    let filledFor = '';
+    let verified = null; // { name } 확인된 이름
+    const verify = async () => {
+      const typed = $('cName').value.trim();
+      const my = ++seq;
+      verified = null;
+      if (!G || !vbox) return 'unknown';
+      if (!typed) {
+        vbox.className = 'verify';
+        vbox.textContent = '';
+        return null;
+      }
+      vbox.className = 'verify wait';
+      vbox.textContent = '🔎 전투정보실에서 확인 중…';
+      try {
+        const r = await G.armory(typed);
+        if (my !== seq) return null;
+        const full = r.name || typed;
+        verified = { name: full };
+        vbox.className = 'verify ok';
+        vbox.innerHTML = `✅ <b>전투정보실에서 확인됨</b> · ${esc(full)} (${esc(r.class || '')}${r.level ? ` · Lv.${esc(r.level)}` : ''})`;
+        if (filledFor !== full) {
+          filledFor = full;
+          if (r.class && G.CLASSES.includes(r.class)) {
             $('cClass').value = r.class;
             refreshSpecs();
           }
           if (hasSpecs && r.spec) $('cSpec').value = r.spec;
           if (hasSpecs && r.ilvl) $('cIlvl').value = r.ilvl;
-          toast(`${name}: ${[r.class, r.spec, r.ilvl ? `템렙 ${r.ilvl}` : null].filter(Boolean).join(' · ') || '조회 완료'}${r.spec ? '' : ' (특성은 직접 골라 주세요)'}`);
-        } catch (err) {
-          toast(err.message, false);
         }
+        return true;
+      } catch (err) {
+        if (my !== seq) return null;
+        if (/찾지 못/.test(err.message || '')) {
+          vbox.className = 'verify bad';
+          vbox.innerHTML = `❌ <b>전투정보실에서 이 이름을 찾지 못했어요.</b> 인게임 이름과 띄어쓰기까지 똑같은지 확인해 주세요. (예: 헤야 ✗ → 헤 야 ○)`;
+          return false;
+        }
+        vbox.className = 'verify warn';
+        vbox.textContent = '⚠️ 지금은 전투정보실을 확인할 수 없어요. 이름이 정확한지 한 번 더 확인하고 등록해 주세요.';
+        return 'unknown';
+      }
+    };
+    const lookup = $('cLookup');
+    if (lookup) {
+      lookup.onclick = async () => {
+        if (!$('cName').value.trim()) return toast('먼저 캐릭터 이름을 입력해 주세요.', false);
+        lookup.disabled = true;
+        filledFor = '';
+        await verify();
         lookup.disabled = false;
-        lookup.textContent = '🔎 전투정보실에서 불러오기';
+      };
+      let timer = null;
+      $('cName').oninput = () => {
+        verified = null;
+        clearTimeout(timer);
+        if (vbox) {
+          vbox.className = 'verify';
+          vbox.textContent = $('cName').value.trim() ? '입력이 끝나면 전투정보실에서 자동으로 확인해요…' : '';
+        }
+        timer = setTimeout(verify, 900);
       };
     }
 
@@ -191,19 +235,13 @@
       if (G && sbtn) {
         sbtn.disabled = true;
         sbtn.textContent = '이름 확인 중…';
-        try {
-          const v = await G.armory(name);
-          if (v && v.name) name = v.name; // 전투정보실의 정식 이름(띄어쓰기 포함)으로 저장
-        } catch (err) {
-          if (/찾지 못/.test(err.message || '')) {
-            sbtn.disabled = false;
-            sbtn.textContent = '등록';
-            return toast(`전투정보실에서 "${name}" 캐릭터를 찾지 못했어요. 인게임 이름과 띄어쓰기까지 똑같은지 확인해 주세요. (예: 헤야 ✗ → 헤 야 ○)`, false);
-          }
-          // 그 밖의 오류(전투정보실 점검 등)는 막지 않고 그대로 등록한다
-        }
+        let res = verified ? true : await verify();
+        if (res === null) res = await verify();
         sbtn.disabled = false;
         sbtn.textContent = '등록';
+        if (res === false) return toast(`전투정보실에서 "${name}" 캐릭터를 찾지 못했어요. 인게임 이름과 띄어쓰기까지 똑같은지 확인해 주세요. (예: 헤야 ✗ → 헤 야 ○)`, false);
+        if (res === true && verified) name = verified.name; // 전투정보실의 정식 이름(띄어쓰기 포함)으로 저장
+        // 전투정보실이 점검 중처럼 확인할 수 없을 때(unknown)는 막지 않고 그대로 등록한다
       }
       const row = { owner: ctx.userId, name, class: $('cClass').value, is_main: list.length === 0 };
       if (hasSpecs) {

@@ -790,3 +790,11 @@ a.btn.armory:hover { border-color: var(--gold); color: var(--gold-hi); }
 .char-row{flex-wrap:wrap}
 .char-warn{flex:1 0 100%;margin-top:8px;padding:8px 10px;border:1px solid #e0a040;border-radius:8px;background:rgba(224,160,64,.12);color:#f3d9a4;font-size:.9rem;line-height:1.5}
 .name-rule{margin:6px 0 12px;line-height:1.6}
+
+/* 이름 확인 표시 */
+.verify{min-height:0;margin:4px 0 8px;font-size:.92rem;line-height:1.5}
+.verify:empty{display:none}
+.verify.wait{color:#b8b0a0}
+.verify.ok{color:#8fe3a0}
+.verify.bad{color:#ff9a8a}
+.verify.warn{color:#f3d9a4}

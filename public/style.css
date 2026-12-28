@@ -809,3 +809,5 @@ a.btn.armory:hover { border-color: var(--gold); color: var(--gold-hi); }
 .class-sum th, .class-sum td { text-align: center; vertical-align: middle; }
 .class-sum th:first-child, .class-sum td:first-child { text-align: left; }
 .class-sum th:last-child, .class-sum td:last-child, .class-sum td.cls-names { text-align: left; }
+.raid-apply-hint { margin: 4px 0 0; color: var(--gold-hi); font-size: 13px; font-weight: 700; }
+.home-card .hc-hint { display: block; margin-top: 4px; color: var(--gold-hi); font-size: 13px; font-weight: 700; }

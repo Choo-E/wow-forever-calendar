@@ -196,8 +196,8 @@ function renderCalendar() {
   // 날짜별 주요 일정. 기간이 있으면 시작(▶)·중간(막대)·끝(◀ 종료)으로 나눠 매일 표시한다.
   const marks = new Map();
   const thisYear = Number(today.slice(0, 4));
-  const guildEvents = expandYearly(data.guild?.events || [], Math.max(y, thisYear + 1)).map((e) => ({ ...e, category: 'guild' }));
-  for (const s of [...data.schedule, ...guildEvents]) {
+  const gEvents = expandYearly(guildEvents(), Math.max(y, thisYear + 1)).map((e) => ({ ...e, category: 'guild' }));
+  for (const s of [...data.schedule, ...gEvents]) {
     if (!s.date) continue;
     const start = dayNum(s.date);
     const end = s.endDate ? dayNum(s.endDate) : start;
@@ -261,7 +261,7 @@ function renderCalendar() {
       <span><i class="cmark cat-launch">주요 일정</i></span>
       <span><i class="cmark cat-prelaunch range-first">기간 일정 ▶</i></span>
       <span><i class="cmark cat-raid">공격대</i></span>
-      ${data.guild?.events?.length ? '<span><i class="cmark cat-guild">길드 일정</i></span>' : ''}
+      ${guildEvents().length ? '<span><i class="cmark cat-guild">길드 일정</i></span>' : ''}
     </div>`;
 }
 
@@ -285,6 +285,33 @@ $('calendar').addEventListener('click', (e) => {
   if (filter.day) location.hash = '#/news'; // 고른 날짜의 소식은 소식 탭에서 보여 준다
 });
 
+// ───── 레이드 탭에 올라온 모집을 길드 일정·홈에 자동으로 합친다 (로그인한 승인 길드원에게만 보임) ─────
+let dbRaidEvents = [];
+const guildEvents = () => [...(data.guild?.events || []), ...dbRaidEvents];
+async function loadRaidEvents() {
+  const sb = window.sb;
+  if (!sb || !window.hlAuthState || !window.hlAuthState.user) {
+    if (dbRaidEvents.length) { dbRaidEvents = []; renderAll(); }
+    return;
+  }
+  try {
+    const { data: rows, error } = await sb.rpc('get_raids');
+    if (error) throw error;
+    const hm = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Seoul', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    dbRaidEvents = (rows || []).map((r) => ({
+      id: `raid-${r.id}`,
+      title: `⚔️ ${r.name}`,
+      date: kstDay(new Date(r.starts_at).getTime()),
+      time: hm.format(new Date(r.starts_at)),
+      raid: true,
+    }));
+    renderAll();
+  } catch (e) {
+    /* 길드 일정은 정적 파일만으로도 동작한다 */
+  }
+}
+window.addEventListener('hl-auth', () => loadRaidEvents());
+setInterval(() => loadRaidEvents(), 60 * 1000);
 // ───── 길드 일정 (예정·진행 중 / 지난 일정) ─────
 function guildItem(e, today) {
   const start = dayNum(e.date);
@@ -316,6 +343,7 @@ function guildItem(e, today) {
     <div class="guild-info">
       <h3>${esc(e.title)}</h3>
       <p>${range}${e.note ? ` · ${esc(e.note)}` : ''}${/^https:\/\//.test(e.url || '') ? ` · <a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">공식 안내 보기</a>` : ''}</p>
+      ${e.raid ? '<p class="raid-apply-hint">👉 레이드 탭에서 신청</p>' : ''}
     </div>
     <span class="guild-status">${status}</span>
   </div>`;
@@ -335,7 +363,7 @@ function paintGuildLists(ids, upcoming, past, today) {
 
 function renderGuild() {
   const g = data.guild || {};
-  const events = expandYearly(g.events || [], Number(kstDay(Date.now()).slice(0, 4)) + 1);
+  const events = expandYearly(guildEvents(), Number(kstDay(Date.now()).slice(0, 4)) + 1);
   const today = dayNum(kstDay(Date.now()));
   const sortedAsc = [...events].sort((a, b) => dayNum(a.date) - dayNum(b.date));
   const upcoming = sortedAsc.filter((e) => dayNum(e.endDate || e.date) >= today);
@@ -547,6 +575,12 @@ function renderHomeCards() {
   const cards = [];
   const now = kstClock();
 
+  const openRaids = dbRaidEvents.filter((e) => dayNum(e.date) >= now.day).sort((a, b) => dayNum(a.date) - dayNum(b.date) || a.time.localeCompare(b.time));
+  if (openRaids.length) {
+    const e = openRaids[0];
+    const d = dayNum(e.date);
+    cards.push({ href: '#/raid', label: '⚔️ 모집 중인 공격대', main: `${mdw(d)} ${e.time} 시작`, sub: `${e.title.replace('⚔️ ', '')}${openRaids.length > 1 ? ` 외 ${openRaids.length - 1}개` : ''} · ${d === now.day ? '오늘' : `D-${d - now.day}`}`, hint: '👉 레이드 탭에서 신청' });
+  }
   const r = raidInfo();
   if (r) {
     const next = r.templates
@@ -559,7 +593,7 @@ function renderHomeCards() {
     }
   }
 
-  const events = expandYearly(data.guild?.events || [], Number(kstDay(Date.now()).slice(0, 4)) + 1)
+  const events = expandYearly(guildEvents(), Number(kstDay(Date.now()).slice(0, 4)) + 1)
     .filter((e) => dayNum(e.endDate || e.date) >= now.day)
     .sort((a, b) => dayNum(a.date) - dayNum(b.date));
   if (events[0]) {
@@ -572,7 +606,7 @@ function renderHomeCards() {
   if (latest) cards.push({ href: '#/news', label: '📰 최신 소식', main: latest.titleKo || latest.title, sub: ago(latest.date) });
 
   $('homeCards').innerHTML = cards
-    .map((c) => `<a class="home-card" href="${c.href}"><span class="hc-label">${c.label}</span><strong class="hc-main">${esc(c.main)}</strong><span class="hc-sub">${esc(c.sub)}</span></a>`)
+    .map((c) => `<a class="home-card" href="${c.href}"><span class="hc-label">${c.label}</span><strong class="hc-main">${esc(c.main)}</strong><span class="hc-sub">${esc(c.sub)}</span>${c.hint ? `<span class="hc-hint">${esc(c.hint)}</span>` : ''}</a>`)
     .join('');
 }
 

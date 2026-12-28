@@ -269,45 +269,60 @@
   const armoryLink = (name) => `<a class="btn small armory" href="https://worldofwarcraft.blizzard.com/ko-kr/forever/kr/armory/character/${encodeURIComponent(String(name).trim().replace(/\s+/g, '-'))}" target="_blank" rel="noopener noreferrer" draggable="false" title="블리자드 전투정보실에서 보기">전투정보실 ↗</a>`;
   const nameChip = (name, cls) => `<b class="cn" style="${clsStyle(cls)}">${esc(name)}</b>`;
 
-  function dmBadge(s, locked) {
-    if (s.external) return '';
-    if (s.dm_status === 'sent') return '<span class="rb-tag ok">✉️ DM 전송됨</span>';
-    if (s.dm_status === 'failed') return '<span class="rb-tag bad">⚠️ DM 실패</span>';
-    return locked ? '<span class="rb-tag warn">📭 DM 못 받음</span>' : '<span class="rb-tag mute">DM 미발송</span>';
+  // 사람마다 따로 확정: 자리에 앉은 사람 → [확정] → [확정 DM 보내기] 순서. 한꺼번에 확정도 따로 있다.
+  function seatTags(s, ok) {
+    const t = [];
+    if (s.external) t.push('<span class="rb-tag">외부</span>');
+    t.push(ok ? '<span class="rb-tag ok">✅ 확정</span>' : '<span class="rb-tag mute">확정 전</span>');
+    if (!s.external && ok) {
+      if (s.dm_status === 'sent') t.push('<span class="rb-tag ok">✉️ DM 보냄</span>');
+      else if (s.dm_status === 'failed') t.push('<span class="rb-tag bad">⚠️ DM 실패</span>');
+      else t.push('<span class="rb-tag warn">📭 DM 못 받음</span>');
+    }
+    if (s.swap_ok) t.push('<span class="rb-tag mute">스왑 가능</span>');
+    return t.join('');
   }
 
-  function seatCard(s, r, locked) {
+  function seatCard(s, r, ok, canOk) {
     const rid = esc(r.id);
+    const sid = esc(s.signup_id);
     const out = s.external
-      ? `<button class="btn small danger" type="button" data-act="rmext" data-id="${esc(s.signup_id)}" data-raid="${rid}">빼기</button>`
-      : `<button class="btn small" type="button" data-act="setst" data-st="signed" data-id="${esc(s.signup_id)}" data-raid="${rid}">빼기</button>`;
-    const dm = locked && !s.external && s.dm_status !== 'sent'
-      ? `<button class="btn small primary" type="button" data-act="dm" data-id="${esc(s.signup_id)}" data-raid="${rid}">${s.dm_status === 'failed' ? 'DM 다시' : 'DM 보내기'}</button>`
-      : '';
-    return `<div class="rb-seat" draggable="true" data-drag="seat" data-id="${esc(s.signup_id)}" data-raid="${rid}" data-ext="${s.external ? 1 : 0}">
+      ? `<button class="btn small danger" type="button" data-act="rmext" data-id="${sid}" data-raid="${rid}">빼기</button>`
+      : `<button class="btn small" type="button" data-act="setst" data-st="signed" data-id="${sid}" data-raid="${rid}">빼기</button>`;
+    let main = '';
+    if (canOk && !ok) {
+      main = `<button class="btn small primary" type="button" data-act="confirmone" data-on="1" data-id="${sid}" data-raid="${rid}">확정</button>`;
+    } else if (ok && !s.external && s.dm_status !== 'sent') {
+      main = `<button class="btn small primary" type="button" data-act="dm" data-id="${sid}" data-raid="${rid}">${s.dm_status === 'failed' ? '확정 DM 다시' : '확정 DM 보내기'}</button>`;
+    }
+    const undo = ok && s.dm_status !== 'sent' ? `<button class="btn small" type="button" data-act="confirmone" data-on="0" data-id="${sid}" data-raid="${rid}">확정 취소</button>` : '';
+    return `<div class="rb-seat" draggable="true" data-drag="seat" data-id="${sid}" data-raid="${rid}" data-ext="${s.external ? 1 : 0}">
       <div class="rb-main">
         ${nameChip(s.character_name, s.class)}
         <span class="rb-sub">${esc(s.class)} · ${specTxt(s)}${kindTxt(s)}${s.ilvl ? ` · 템 ${esc(s.ilvl)}` : ''}</span>
-        <span class="rb-tags">${s.external ? '<span class="rb-tag">외부</span>' : ''}${dmBadge(s, locked)}${s.swap_ok ? '<span class="rb-tag mute">스왑 가능</span>' : ''}</span>
+        <span class="rb-tags">${seatTags(s, ok)}</span>
       </div>
-      <div class="rb-act">${armoryLink(s.character_name)}${dm}${out}</div>
+      <div class="rb-act">${armoryLink(s.character_name)}${main}${undo}${out}</div>
     </div>`;
   }
-
   function manageHtml(r, rows, info) {
     const live = rows.filter((s) => s.status !== 'cancelled');
     const conf = live.filter((s) => s.status === 'confirmed');
     const pend = live.filter((s) => s.status !== 'confirmed');
     const lateCancels = rows.filter((s) => s.status === 'cancelled');
-    const rosterAt = info && info.roster_confirmed_at;
-    const locked = Boolean(rosterAt); // 편성 확정됨 → DM 전송 가능
+    const canOk = Boolean(info && info.confirmed_ids); // 데이터베이스(stage5c)가 준비돼 있어야 사람별 확정이 된다
+    const okSet = new Set((info && info.confirmed_ids) || []);
+    const isOk = (s) => okSet.has(s.signup_id);
     const rid = esc(r.id);
     const slotOf = { tank: r.tank_slots, healer: r.healer_slots, dps: r.dps_slots };
     const size = r.size || (r.tank_slots || 0) + (r.healer_slots || 0) + (r.dps_slots || 0) || null;
     const emptySeats = size ? Math.max(size - conf.length, 0) : null;
     const members = conf.filter((s) => !s.external);
-    const unsent = members.filter((s) => s.dm_status !== 'sent');
-    const sentN = members.length - unsent.length;
+    const okMembers = members.filter(isOk);
+    const unsent = okMembers.filter((s) => s.dm_status !== 'sent');
+    const sentN = okMembers.length - unsent.length;
+    const unOk = conf.filter((s) => !isOk(s));
+    const okN = conf.length - unOk.length;
     const avg = (() => {
       const v = conf.map((s) => s.ilvl).filter((x) => x != null);
       return v.length ? (v.reduce((a, b) => a + b, 0) / v.length).toFixed(1) : '-';
@@ -316,7 +331,8 @@
     const head = `<div class="rb-head">
       <span>정원 <b>${size ?? '-'}</b></span><span>앉음 <b>${conf.length}</b></span><span class="${emptySeats ? 'lack' : ''}">빈자리 <b>${emptySeats ?? '-'}</b></span>
       <span>평균 템렙 <b>${avg}</b></span><span>길드원 ${members.length} · 외부 ${conf.length - members.length}</span>
-      ${locked ? `<span class="${unsent.length ? 'lack' : 'ok'}">DM 전송 <b>${sentN}</b>/${members.length}${unsent.length ? ` · 못 받음 ${unsent.length}` : ''}</span>` : ''}
+      <span class="${unOk.length ? 'lack' : 'ok'}">확정 <b>${okN}</b>/${conf.length}</span>
+      ${okMembers.length ? `<span class="${unsent.length ? 'lack' : 'ok'}">DM 보냄 <b>${sentN}</b>/${okMembers.length}${unsent.length ? ` · 못 받음 ${unsent.length}` : ''}</span>` : ''}
     </div>
     `;
 
@@ -332,29 +348,23 @@
         return `<section class="rb-role rb-${role}" data-drop="role" data-role="${role}" data-raid="${rid}">
           <h5><span class="rb-ico big">${ICON[role]}</span> ${ROLES[role]} <b>${slotText(mine.length, max)}</b> ${state}${adj}</h5>
           <div class="rb-grid">
-            ${mine.map((s) => seatCard(s, r, locked)).join('')}
+            ${mine.map((s) => seatCard(s, r, isOk(s), canOk)).join('')}
             ${Array.from({ length: empties }, () => `<div class="rb-seat vacant"><span class="rb-ico">${ICON[role]}</span><div class="rb-main"><b>빈자리</b><span class="rb-sub">${ROLES[role]}</span></div></div>`).join('')}
           </div>
         </section>`;
       })
       .join('');
 
-    // 편성 확정 · 확정 DM
-    const confirmBar = locked
-      ? `<div class="rb-confirm done">
-          <div><b>✅ 편성 확정됨</b> <small class="muted">${esc(stamp(rosterAt))}</small>
-          <p class="muted">${members.length ? `길드원 ${members.length}명 중 DM 전송 ${sentN}명${unsent.length ? ` · <b class="lack">아직 못 받은 사람 ${unsent.length}명</b>` : ' · 모두 받았어요'}` : '길드원이 아직 없어요.'} (외부 인원은 디스코드에 없어 DM이 가지 않아요)</p></div>
+    // 한꺼번에: 전원 확정 / 확정된 길드원에게 DM 한 번에
+    const confirmBar = `<div class="rb-confirm${conf.length && !unOk.length ? ' done' : ''}">
+          <div><b>${conf.length && !unOk.length ? '✅ 앉은 사람 모두 확정됨' : '한꺼번에 확정 · 확정 DM'}</b>
+          <p class="muted">사람마다 카드의 <b>확정</b> 버튼으로 따로 확정할 수도 있고, 여기서 한꺼번에 할 수도 있어요. 확정된 길드원에게만 확정 DM이 가요. (외부 인원은 디스코드에 없어 DM이 가지 않아요)${okMembers.length ? ` · DM ${sentN}/${okMembers.length}명 보냄${unsent.length ? ` · <b class="lack">못 받은 사람 ${unsent.length}명</b>` : ''}` : ''}</p></div>
           <div class="rb-confirm-act">
-            <button class="btn primary" type="button" data-act="dmall" data-raid="${rid}"${unsent.length ? '' : ' disabled'}>📨 확정 DM 보내기${unsent.length ? ` (${unsent.length}명)` : ''}</button>
-            <button class="btn small" type="button" data-act="confirmroster" data-on="0" data-raid="${rid}">확정 풀기</button>
+            <button class="btn primary" type="button" data-act="confirmroster" data-on="1" data-raid="${rid}"${canOk && unOk.length ? '' : ' disabled'}>✔️ 한꺼번에 확정${unOk.length ? ` (${unOk.length}명)` : ''}</button>
+            <button class="btn primary" type="button" data-act="dmall" data-raid="${rid}"${unsent.length ? '' : ' disabled'}>📨 확정 DM 한꺼번에 보내기${unsent.length ? ` (${unsent.length}명)` : ''}</button>
+            ${okN ? `<button class="btn small" type="button" data-act="confirmroster" data-on="0" data-raid="${rid}">전체 확정 풀기</button>` : ''}
           </div>
-        </div>`
-      : `<div class="rb-confirm">
-          <div><b>편성이 끝나면 확정해 주세요</b>
-          <p class="muted">확정해야 확정 DM을 보낼 수 있어요. 확정 뒤에 사람을 더 앉혀도 되고, 그 사람은 "DM 못 받음"으로 표시돼 다시 한 번에 보낼 수 있어요.</p></div>
-          <div class="rb-confirm-act"><button class="btn primary" type="button" data-act="confirmroster" data-on="1" data-raid="${rid}"${conf.length ? '' : ' disabled'}>✔️ 편성 확정</button></div>
         </div>`;
-
     // 어떤 직업이 부족한가: 부족한 역할마다 채울 수 있는 직업, 스왑으로 메울 수 있는 사람
     const gaps = ['tank', 'healer', 'dps']
       .map((role) => {
@@ -422,7 +432,7 @@
     }).join('');
     const pendAll = pend.filter((s) => s.status !== 'declined').length;
     const classTable = `<div class="table-wrap class-sum"><table class="roster-table compact"><thead><tr><th>직업</th><th>편성됨</th><th>미편성 대기</th>${roleCols.map(([n]) => `<th class="rh rh-${n}">${n}</th>`).join('')}<th>현재 구성원</th></tr></thead><tbody>${classRows}</tbody><tfoot><tr><td>합계</td><td>${conf.length}</td><td>${pendAll}</td>${roleCols.map(([, f]) => `<td>${conf.filter(f).length}</td>`).join('')}<td></td></tr></tfoot></table></div>`;    const lateHtml = lateCancels.length ? `<p class="hint">⚠️ 시작 3시간 이내에 취소한 사람: ${lateCancels.map((s) => `${esc(s.character_name)}${s.who ? ` (${esc(s.who)})` : ''}`).join(', ')}</p>` : '';
-    const dbNote = info ? '' : '<p class="hint">⚠️ 편성 확정·함께했던 사람 기능은 데이터베이스 업데이트(stage5b-roster.sql) 후에 켜져요.</p>';
+    const dbNote = info && info.confirmed_ids ? '' : '<p class="hint">⚠️ 사람별 확정·함께했던 사람 기능은 데이터베이스 업데이트(stage5b-roster.sql, stage5c-person-confirm.sql) 후에 켜져요.</p>';
 
     return `<div class="rb">${dbNote}${head}<div class="rb-roles">${roles}</div>${confirmBar}${gapHtml}${cands}<h4 class="sub-title">직업별 현황</h4>${classTable}${lateHtml}${settingsForm(r)}</div>`;
   }
@@ -676,15 +686,20 @@
       if (error) return fail(error);
       return after(`${b.dataset.name} 님을 자리에 앉혔어요.`, b.dataset.raid);
     }
+    if (act === 'confirmone') {
+      const { error } = await sb.rpc('confirm_signup', { p_signup: b.dataset.id, p_on: b.dataset.on === '1' });
+      if (error) return fail(error);
+      return after(b.dataset.on === '1' ? '확정했어요. 이제 확정 DM을 보낼 수 있어요.' : '확정을 취소했어요.', b.dataset.raid);
+    }
     if (act === 'confirmroster') {
       const on = b.dataset.on === '1';
-      if (!on && !confirm('편성 확정을 풀까요? 이미 보낸 DM은 그대로 남아요.')) {
+      if (!on && !confirm('앉은 사람 전원의 확정을 풀까요? 이미 보낸 DM은 그대로 남아요.')) {
         b.disabled = false;
         return;
       }
       const { error } = await sb.rpc('confirm_roster', { p_raid: b.dataset.raid, p_on: on });
       if (error) return fail(error);
-      return after(on ? '편성을 확정했어요. 이제 확정 DM을 보낼 수 있어요.' : '편성 확정을 풀었어요.', b.dataset.raid);
+      return after(on ? '앉은 사람 전원을 확정했어요. 이제 확정 DM을 보낼 수 있어요.' : '전체 확정을 풀었어요.', b.dataset.raid);
     }
     if (act === 'slot') {
       const r = raids.find((x) => x.id === b.dataset.raid);
@@ -700,7 +715,8 @@
       return after(null, r.id);
     }
     if (act === 'dmall') {
-      const rows = (signupCache[b.dataset.raid] || []).filter((s) => s.status === 'confirmed' && !s.external && s.dm_status !== 'sent');
+      const okIds = new Set(((infoCache[b.dataset.raid] || {}).confirmed_ids) || []);
+      const rows = (signupCache[b.dataset.raid] || []).filter((s) => s.status === 'confirmed' && !s.external && okIds.has(s.signup_id) && s.dm_status !== 'sent');
       if (!rows.length) {
         b.disabled = false;
         return toast('보낼 사람이 없어요.');

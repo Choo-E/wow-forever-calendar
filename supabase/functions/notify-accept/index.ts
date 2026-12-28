@@ -29,7 +29,7 @@ Deno.serve(async (req) => {
     const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
     const { data: s, error: e1 } = await admin
       .from('raid_signups')
-      .select('id, raid_id, status, profile_id, char_name, class, spec, role, external')
+      .select('id, raid_id, status, profile_id, char_name, class, spec, role, external, roster_ok_at')
       .eq('id', signup_id)
       .single();
     if (e1 || !s) return json({ error: '신청을 찾을 수 없습니다.' }, 200);
@@ -41,12 +41,12 @@ Deno.serve(async (req) => {
 
     if (s.status !== 'confirmed') return json({ error: '수락된 신청이 아닙니다.' }, 200);
     if (s.external || !s.profile_id) return json({ error: '외부 인원은 디스코드 알림을 보낼 수 없습니다.' }, 200);
+    if (!s.roster_ok_at) return json({ error: '먼저 이 사람의 편성을 확정해 주세요.' }, 200);
 
     const [{ data: p }, { data: r }] = await Promise.all([
       admin.from('profiles').select('discord_id, display_name').eq('id', s.profile_id).single(),
-      admin.from('raids').select('name, starts_at, note, leader_id, roster_confirmed_at').eq('id', s.raid_id).single(),
+      admin.from('raids').select('name, starts_at, note, leader_id').eq('id', s.raid_id).single(),
     ]);
-    if (!r?.roster_confirmed_at) return json({ error: '편성을 확정한 뒤에 보낼 수 있습니다.' }, 200);
     if (!p?.discord_id) return json({ error: '이 길드원의 디스코드 ID를 찾을 수 없습니다.' }, 200);
     let leader = '';
     if (r?.leader_id) {

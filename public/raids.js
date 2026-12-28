@@ -422,7 +422,7 @@
     const lateHtml = lateCancels.length ? `<p class="hint">⚠️ 시작 3시간 이내에 취소한 사람: ${lateCancels.map((s) => `${esc(s.character_name)}${s.who ? ` (${esc(s.who)})` : ''}`).join(', ')}</p>` : '';
     const dbNote = info ? '' : '<p class="hint">⚠️ 편성 확정·함께했던 사람 기능은 데이터베이스 업데이트(stage5b-roster.sql) 후에 켜져요.</p>';
 
-    return `<div class="rb">${dbNote}${head}${classTable}<div class="rb-roles">${roles}</div>${confirmBar}${gapHtml}${cands}${lateHtml}${settingsForm(r)}</div>`;
+    return `<div class="rb">${dbNote}${head}<div class="rb-roles">${roles}</div>${confirmBar}${gapHtml}${cands}<h4 class="sub-title">직업별 현황</h4>${classTable}${lateHtml}${settingsForm(r)}</div>`;
   }
 
   // 신청을 안 받은 외부 인원을 이름으로 찾아 바로 넣기

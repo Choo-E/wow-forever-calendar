@@ -543,10 +543,34 @@
 
   // ── 끌어서 앉히기 (컴퓨터 화면용. 폰에서는 버튼을 쓴다) ──
   let drag = null;
+  // 끄는 동안에는 브라우저가 마우스 휠을 막으므로, 화면 위·아래 가장자리로 가져가면 저절로 스크롤한다.
+  let dragY = null;
+  let scrollTimer = null;
+  const onDragMove = (e) => { dragY = e.clientY; };
+  const stopAutoScroll = () => {
+    document.removeEventListener('dragover', onDragMove);
+    if (scrollTimer) clearInterval(scrollTimer);
+    scrollTimer = null;
+    dragY = null;
+  };
+  const startAutoScroll = () => {
+    stopAutoScroll();
+    document.addEventListener('dragover', onDragMove);
+    scrollTimer = setInterval(() => {
+      if (dragY == null) return;
+      const edge = Math.min(160, window.innerHeight / 4);
+      let dy = 0;
+      if (dragY < edge) dy = -Math.ceil((edge - dragY) / 4);
+      else if (dragY > window.innerHeight - edge) dy = Math.ceil((dragY - (window.innerHeight - edge)) / 4);
+      if (dy) window.scrollBy(0, dy);
+    }, 16);
+  };
+  document.addEventListener('drop', stopAutoScroll);
   box.addEventListener('dragstart', (e) => {
     const d = e.target.closest && e.target.closest('[data-drag]');
     if (!d) return;
     drag = { ...d.dataset };
+    startAutoScroll();
     e.dataTransfer.effectAllowed = 'move';
     e.dataTransfer.setData('text/plain', d.dataset.id || d.dataset.name || '');
     d.classList.add('dragging');
@@ -554,6 +578,7 @@
   });
   box.addEventListener('dragend', () => {
     drag = null;
+    stopAutoScroll();
     box.classList.remove('is-dragging');
     box.querySelectorAll('.dragging, .drop-hot').forEach((x) => x.classList.remove('dragging', 'drop-hot'));
   });

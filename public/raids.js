@@ -407,7 +407,7 @@
             ? apps2.map(appItem).join('')
             : '<div class="empty">신청자가 없어요. 모집글을 올리거나 "함께했던 사람"에서 앉혀 보세요.</div>';
     const cands = `<section class="rb-cands" data-drop="out" data-raid="${rid}"><h4 class="sub-title">앉힐 사람</h4><p class="hint">👆 카드를 끌어서 위쪽 탱커·힐러·딜러 칸에 놓으면 앉아요. 앉은 사람을 이 칸으로 끌어오면 자리에서 빠져요.</p>
-      <div class="rb-tabs">${tabBtn('apply', `신청자 ${pend.filter((s) => s.status !== 'declined').length}`)}${tabBtn('comp', `함께했던 사람${info ? ` ${comps.length}` : ''}`)}${tabBtn('ext', '외부 인원 추가')}</div>
+      <div class="rb-tabs">${tabBtn('apply', `길드 신청자 ${pend.filter((s) => s.status !== 'declined').length}`)}${tabBtn('comp', `함께했던 사람${info ? ` ${comps.length}` : ''}`)}${tabBtn('ext', '외부 인원 추가')}</div>
       <div class="rb-panel">${panel}</div></section>`;
 
     // 직업별 현황 (엑셀 "직업" 표)

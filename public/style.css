@@ -743,3 +743,8 @@ em.over { background: #2a2210; color: var(--gold-hi); }
   .rb-confirm-act .btn { flex: 1; }
 }
 .rb-main .rb-tag { justify-self: start; }
+
+/* 날짜·시간 칸: 눌러도 되는 칸처럼 보이게 (어두운 선택창, 밝은 아이콘, 손가락 커서) */
+input[type="date"], input[type="time"], input[type="datetime-local"] { color-scheme: dark; cursor: pointer; border: 1px solid var(--gold-dim); background: var(--panel-2); color: var(--ink); border-radius: 8px; padding: 8px 10px; font: inherit; min-height: 40px; }
+input[type="date"]:hover, input[type="time"]:hover, input[type="datetime-local"]:hover { border-color: var(--gold); }
+input[type="date"]::-webkit-calendar-picker-indicator, input[type="time"]::-webkit-calendar-picker-indicator, input[type="datetime-local"]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 1; padding: 4px 6px; border-radius: 6px; background-color: var(--gold-dim); filter: invert(1); }

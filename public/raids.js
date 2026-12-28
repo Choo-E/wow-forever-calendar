@@ -829,6 +829,13 @@
     load();
   }
   window.addEventListener('hl-auth', (e) => onAuth(e.detail));
+  // 날짜·시간 칸은 어디를 눌러도 선택창이 열리게 한다 (작은 달력 아이콘만 누르게 두지 않는다)
+  document.addEventListener('click', (e) => {
+    const i = e.target.closest && e.target.closest('input[type="date"], input[type="time"]');
+    if (i && typeof i.showPicker === 'function') {
+      try { i.showPicker(); } catch (_) { /* 이미 열려 있으면 무시 */ }
+    }
+  });
   window.addEventListener('hashchange', () => {
     if (location.hash === '#/raid' && isMember()) load();
   });

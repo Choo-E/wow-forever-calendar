@@ -196,7 +196,7 @@ function renderCalendar() {
   // 날짜별 주요 일정. 기간이 있으면 시작(▶)·중간(막대)·끝(◀ 종료)으로 나눠 매일 표시한다.
   const marks = new Map();
   const thisYear = Number(today.slice(0, 4));
-  const gEvents = expandYearly(guildEvents(), Math.max(y, thisYear + 1)).map((e) => ({ ...e, category: 'guild' }));
+  const gEvents = expandYearly(guildEvents(), Math.max(y, thisYear + 1)).map((e) => ({ ...e, category: e.raid ? 'raid' : 'guild', title: e.calTitle || e.title }));
   for (const s of [...data.schedule, ...gEvents]) {
     if (!s.date) continue;
     const start = dayNum(s.date);
@@ -303,6 +303,7 @@ async function loadRaidEvents() {
       title: `⚔️ ${r.name}`,
       date: kstDay(new Date(r.starts_at).getTime()),
       time: hm.format(new Date(r.starts_at)),
+      calTitle: `⚔️ ${hm.format(new Date(r.starts_at))} ${r.dungeon} ${r.size}인`,
       raid: true,
     }));
     renderAll();

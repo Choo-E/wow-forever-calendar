@@ -177,8 +177,8 @@
     if (!r.can_manage) {
       // 일반 길드원: 모집 인원과 신청 인원만 (누가 앉았는지는 공대장만 본다)
       return `<div class="slots">
-      <span class="slot">🛡️ 탱 </span><span class="slot">💚 힐 </span><span class="slot">⚔️ 딜 </span>
-      <span class="slot wait">✍️ 신청 명</span></div>`;
+      <span class="slot">🛡️ 탱 ${r.tank_slots ?? '-'}</span><span class="slot">💚 힐 ${r.healer_slots ?? '-'}</span><span class="slot">⚔️ 딜 ${r.dps_slots ?? '-'}</span>
+      <span class="slot wait">✍️ 신청 ${r.applicant_count}명</span></div>`;
     }
     return `<div class="slots">
       <span class="slot${cls(r.tank_count, r.tank_slots)}">🛡️ 탱 ${slotText(r.tank_count, r.tank_slots)}</span>

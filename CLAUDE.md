@@ -94,6 +94,8 @@ WoW: Forever 관련 일정·패치·이벤트를 모아 보여주는 웹앱. 사
 - 2026-12-28 **모집 옵션·제목 자동 생성**(`stage5e`~`stage5g`, 운영 실행 완료): 공대장도 캐릭터 1개 이상 등록해야 `create_raid` 가능. 모집 양식에 템 룰(주사위팟 / 올분 골팟 / 무득분 골팟 + 골팟 금액 `50/10`), 마부 필요, 도핑 필요를 고르면 서버 `make_raid_title()` 이 제목을 만든다(예: "하이잘 정상 20인 1월2일 올분 골팟 (50/10) 마부 필요, 도핑 필요, 모집합니다."). 값은 `raids`·`raid_templates` 의 `loot_rule/loot_detail/need_enchant/need_doping`, 다음 모집 기본값은 `get_recruit_defaults` 가 가장 최근 같은 종류 모집 값으로 채움. 월요일 자동 열기도 같은 제목을 만든다. 실제 모집을 올려 본 시험·지난 값 기본값 시험은 **미시험**. 캐릭터 이름은 전투정보실 API(`armory-lookup`, 블리자드 키는 Supabase Secrets)로 확인되어야 등록됨. 템레벨은 포에버 API에 없어 자동 입력 안 됨
 - 배포가 안 올라가는 것 같으면 GitHub Actions 실행이 "바뀐 데이터 저장" 단계에서 실패했을 수 있음 → 빈 커밋(`git commit --allow-empty`)을 푸시해 다시 돌린다- 미시험: 새 편성 화면의 실제 모양(가짜 모집으로 확인 필요), 확정 DM 실제 전송, 폰 화면, 실제 사이트 화면에서 신청→수락(로그인 상태), 다른 사람 계정 입장, DM 전송(서버 함수 배포 전), 전투정보실 응답 모양(특성 추정), 월요일 0시 실제 자동 열기, 폰 화면
 
+- 2026-12-29 **공대장도 가입 승인 가능**(`supabase/stage6-leader-approve.sql`, 운영 실행 완료): 공대장(`raid_leader`)은 승인 대기(pending) 사람을 신입/정회원으로 올리는 일만 할 수 있고, 볼 수 있는 것도 승인 대기 사람의 프로필·캐릭터뿐(`leader_sees_pending` + RLS). 이미 승인된 길드원의 등급 변경, 관리자·공대장 지정은 그대로 관리자·길마 전용. 멤버 탭의 `isAdmin`(승인 화면 보임)과 `isFullAdmin`(등급 관리까지) 구분
+
 ## 공지·회의록·출석 (4단계)
 - `supabase/stage4-records.sql`: `meetings`(회의록), `meeting_revisions`(확정 후 수정 이력, 트리거가 자동 기록), `raid_results`, `raid_attendance` 표와 함수(`get_past_raids`, `get_raid_attendance`, `record_attendance`, `save_raid_result`, `get_attendance_stats`). 바꿨으면 Supabase SQL Editor에서 다시 실행(여러 번 실행해도 안전)
 - **회의록은 호드평화유지단(간부·길마)만** 읽고 쓴다 (RLS `is_officer()`). 확정 후 고치면 고치기 전 내용이 `meeting_revisions`에 남는다. 공개 저장소·공개 화면에는 회의 내용이 절대 들어가지 않는다

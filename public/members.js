@@ -18,7 +18,8 @@
 
   let ctx = { session: null, userId: null, rank: null, name: '' };
   let rosterPublic = true;
-  const isAdmin = () => ctx.rank === 'officer' || ctx.rank === 'master';
+  const isAdmin = () => ctx.rank === 'raid_leader' || ctx.rank === 'officer' || ctx.rank === 'master'; // 공대장은 가입 승인만 (아래 loadAdmin 참고)
+  const isFullAdmin = () => ctx.rank === 'officer' || ctx.rank === 'master';
 
   const safeAvatar = (u) => (typeof u === 'string' && u.startsWith('https://cdn.discordapp.com/') ? u : '');
   const badge = (rank) => `<span class="rank-badge r-${esc(rank)}">${esc(RANK[rank] || rank)}</span>`;
@@ -327,7 +328,7 @@
       byOwner.get(x.owner).push(x);
     });
     const pending = p.data.filter((x) => x.rank === 'pending');
-    const active = p.data.filter((x) => x.rank !== 'pending');
+    const active = isFullAdmin() ? p.data.filter((x) => x.rank !== 'pending') : []; // 공대장은 승인 대기만 본다
 
     const pendingHtml = pending.length
       ? pending.map((x) => `<div class="admin-card" data-id="${esc(x.id)}">
@@ -348,6 +349,26 @@
       </tr>`;
     }).join('');
 
+    if (!isFullAdmin()) {
+      box.innerHTML = `
+      <h3 class="sub-title">승인 대기 <span class="count">${pending.length}</span></h3>
+      <div class="admin-list">${pendingHtml}</div>
+      <p class="hint">공대장은 가입 승인(신입·정회원)을 할 수 있습니다. 등급 변경과 관리자·공대장 지정은 관리자·길마가 합니다.</p>`;
+      box.querySelectorAll('[data-approve]').forEach((b) => {
+        b.onclick = async () => {
+          const row = b.closest('[data-id]');
+          b.disabled = true;
+          const { error } = await sb.rpc('set_rank', { target: row.dataset.id, new_rank: row.querySelector('[data-rank]').value });
+          if (error) {
+            b.disabled = false;
+            return toast(friendly(error), false);
+          }
+          toast('승인했습니다.');
+          refreshAll();
+        };
+      });
+      return;
+    }
     box.innerHTML = `
       <h3 class="sub-title">승인 대기 <span class="count">${pending.length}</span></h3>
       <div class="admin-list">${pendingHtml}</div>

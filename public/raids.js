@@ -199,7 +199,12 @@
       <div class="raid-head">
         <div class="event-date"><span class="m">${esc(dd.month)}월</span><span class="d">${esc(dd.day)}</span><span class="m">${esc(dd.weekday)}</span></div>
         <div class="raid-main">
-          <h3>${esc(r.name)} <small>${esc(fmtTime(r.starts_at))} 시작</small> ${mark}</h3>
+          <h3>${esc(r.name)} <small>${esc(fmtTime(r.starts_at))} 시작</small> ${mark}${r.can_manage ? ` <button class="btn tiny" type="button" data-act="edittitle" data-raid="${esc(r.id)}" title="모집 글(제목) 수정">✏️ 글 수정</button>` : ''}</h3>
+          ${r.can_manage ? `<div class="title-edit" data-raid="${esc(r.id)}" hidden>
+            <input class="title-input" type="text" maxlength="200" value="${esc(r.name)}" aria-label="모집 글(제목)">
+            <button class="btn small" type="button" data-act="savetitle" data-raid="${esc(r.id)}">저장</button>
+            <button class="btn small" type="button" data-act="canceltitle" data-raid="${esc(r.id)}">취소</button>
+          </div>` : ''}
           <p class="raid-meta">${meta}</p>
           ${r.note ? `<p class="raid-note">📌 ${esc(r.note)}</p>` : ''}
           ${chips(r)}
@@ -705,6 +710,28 @@
     if (act === 'ctab') {
       candTab[b.dataset.raid] = b.dataset.tab;
       return paint(b.dataset.raid);
+    }
+    // 모집 글(제목) 고치기: 공대장·관리자·길마. 예) "탱커 구합니다", "원딜 구해요"로 중간에 바꾸기
+    if (act === 'edittitle' || act === 'canceltitle') {
+      const wrap = box.querySelector(`.title-edit[data-raid="${CSS.escape(b.dataset.raid)}"]`);
+      if (!wrap) return;
+      wrap.hidden = act === 'canceltitle';
+      if (act === 'edittitle') {
+        const inp = wrap.querySelector('input');
+        inp.focus();
+        inp.setSelectionRange(inp.value.length, inp.value.length);
+      }
+      return;
+    }
+    if (act === 'savetitle') {
+      const wrap = box.querySelector(`.title-edit[data-raid="${CSS.escape(b.dataset.raid)}"]`);
+      const name = wrap ? wrap.querySelector('input').value.trim() : '';
+      if (!name) return toast('모집 글을 비워 둘 수 없어요.', false);
+      b.disabled = true;
+      const { error } = await sb.rpc('rename_raid', { p_raid: b.dataset.raid, p_name: name });
+      b.disabled = false;
+      if (error) return toast(errText(error), false);
+      return after('모집 글을 수정했어요.');
     }
     b.disabled = true;
     const fail = (error) => {

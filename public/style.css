@@ -812,3 +812,7 @@ a.btn.armory:hover { border-color: var(--gold); color: var(--gold-hi); }
 .class-sum th:last-child, .class-sum td:last-child, .class-sum td.cls-names { text-align: left; }
 .raid-apply-hint { margin: 4px 0 0; color: var(--gold-hi); font-size: 13px; font-weight: 700; }
 .home-card .hc-hint { display: block; margin-top: 4px; color: var(--gold-hi); font-size: 13px; font-weight: 700; }
+.btn.tiny { padding: 2px 8px; font-size: 12px; font-weight: 600; vertical-align: middle; }
+.title-edit { display: flex; flex-wrap: wrap; gap: 8px; margin: 6px 0 8px; }
+.title-edit[hidden] { display: none; }
+.title-edit .title-input { flex: 1 1 280px; min-width: 0; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--gold-dim); background: var(--panel-2); color: var(--ink); font: inherit; }

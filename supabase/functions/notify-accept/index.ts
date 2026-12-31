@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
     const embed = {
       title: '✅ 공격대 편성이 확정되었습니다',
       color: 0x2f9e44,
-      description: `**${r!.name}**\n🕒 ${when} (한국 시간)\n👤 ${s.char_name} · ${s.class}${s.spec ? ` · ${s.spec}` : ''} · ${ROLE[s.role] ?? s.role}${leader ? `\n🎖️ 공대장 ${leader}` : ''}${r!.note ? `\n📌 ${r!.note}` : ''}\n\n레이드 시간에 **디스코드 음성 채널 참석**을 부탁드립니다. 못 오게 되면 사이트에서 신청을 취소하거나 공대장에게 바로 알려 주세요.`,
+      description: `**${r!.name}**\n🕒 ${when} (한국 시간)\n👤 ${s.char_name} · ${s.class}${s.spec ? ` · ${s.spec}` : ''} · ${ROLE[s.role] ?? s.role}${leader ? `\n🎖️ 공대장 ${leader}` : ''}${r!.note ? `\n📌 ${r!.note}` : ''}\n\n⏰ 레이드 출발 15분 전에 공초 드리겠습니다. **15분 전에 접속** 부탁드립니다.\n레이드 시간에 **디스코드 음성 채널 참석**을 부탁드립니다. 못 오게 되면 사이트에서 신청을 취소하거나 공대장에게 바로 알려 주세요.`,
       footer: { text: '오늘도 평화로운 호드 생활' },
     };
 
